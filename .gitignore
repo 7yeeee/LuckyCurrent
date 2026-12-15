@@ -1,0 +1,15 @@
+# Local editor settings and OS metadata
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+Desktop.ini
+*.swp
+
+# Local settings, logs, and LÖVE build artifacts
+.env
+.env.*
+*.log
+*.love
+/build/
+/dist/

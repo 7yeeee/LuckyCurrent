@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>幸运潮汐 · 效果目录 v0.22</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--sea:#69e4cd;--gold:#ffda72;--paper:#fff6db;--muted:#a5beca;--line:#315063}
+body{margin:0;background:#0b1d2b;color:var(--paper);font:15px/1.55 "Microsoft YaHei UI","PingFang SC",sans-serif}
+main{max-width:1060px;margin:auto;padding:34px 34px 80px}
+header{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.brand{font:900 19px/1 monospace;letter-spacing:1px;color:var(--gold);text-shadow:0 3px #a64a33}
+.brand span{color:var(--paper)} h1{font-size:32px;letter-spacing:1px;margin:12px 0 5px}
+p{color:var(--muted);margin:0 0 18px}
+.tally{color:var(--sea);font:700 22px monospace;white-space:nowrap}
+small,code,.source{font-size:13px;color:var(--muted)}code{font-family:Consolas,monospace}
+nav,.filters{display:flex;flex-wrap:wrap;gap:9px;margin:12px 0}
+.controls{position:sticky;top:0;background:#0b1d2bf7;padding:2px 0;z-index:1;border-bottom:1px solid var(--line)}
+button,input,select{font:inherit;min-height:40px;padding:7px 13px;color:var(--paper);background:#19364a;border:1px solid #37586b;border-radius:6px;min-width:0}
+button,select{cursor:pointer}button:hover,select:hover{border-color:var(--sea)}
+button.active{background:var(--gold);color:#352223;font-weight:700;border-color:#ffe69d;box-shadow:0 3px #a65f31}
+input{flex:1;min-width:210px;background:#10293b}input::placeholder{color:var(--muted)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--sea);outline-offset:2px}
+select{min-width:125px}
+#clear{color:var(--sea);background:transparent}
+article,.titles{display:grid;grid-template-columns:62px 1.25fr 1.85fr 1.18fr 1fr;gap:18px;align-items:center;padding:12px 16px}
+article{border-bottom:1px solid #253e50;padding-top:15px;padding-bottom:15px}
+article:hover{background:#102b3b}article[hidden],#empty[hidden]{display:none}
+.titles{padding-top:8px;color:var(--muted);font-size:13px}
+.icon{background:#183344;border:1px solid #345165;display:grid;place-items:center;aspect-ratio:1;border-radius:7px}
+img{image-rendering:pixelated}
+.examples{display:grid;grid-template-columns:repeat(auto-fit,minmax(255px,1fr));gap:9px;margin:-3px 0 16px}
+.examples figure{margin:0;padding:9px 6px;border:1px solid var(--line);border-radius:6px;background:#10283a;text-align:center}
+.examples figcaption{font-size:14px;margin-bottom:5px;color:var(--paper)}
+.examples img{width:31px;height:31px;vertical-align:middle}
+.examples span{display:inline-block;margin:0 12px;color:var(--gold);vertical-align:middle}
+h2{font-size:18px;color:var(--accent);margin:1px 0 0}
+.rules{line-height:1.8}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tags span{padding:3px 8px;border-radius:4px;font-size:13px;background:#213d51;color:#cbe1ec}
+.tags span+span{background:#194344;color:var(--sea)}
+#empty{text-align:center;padding:45px;color:var(--muted)}
+details{border:1px solid var(--line);padding:12px 16px;border-radius:6px;margin-top:18px}
+summary{cursor:pointer;color:var(--sea)}details p{margin:10px 0 0}
+@media(max-width:820px){main{padding:20px 15px}.titles{display:none}.controls{position:static}article{grid-template-columns:50px 1fr 1.6fr;gap:9px;padding:14px 2px}.tags{grid-column:2}.source{grid-column:3}select{flex:1;min-width:100px}nav button{flex:1;font-size:13px;padding:4px 5px}.rules{font-size:14px}}
+@media(max-width:490px){article{grid-template-columns:52px 1fr 1fr}.identity{grid-column:2}.rules{grid-column:2/4;grid-row:2}.tags{grid-column:3;grid-row:1}.source{grid-column:2/4}.tally{font-size:18px}h1{font-size:26px}input{flex-basis:100%}}
+</style>
+<main>
+<header><div><div class="brand"><span>LUCKY</span> TIDE</div><h1>幸运潮汐 · 效果目录 v0.22</h1></div><div aria-live="polite" class="tally"></div></header>
+<p>在主菜单点「开始游戏」或右下角拉杆，也可以按回车、空格。每局从 6 件起始装备中随机抽出 3 件，由你选 1 件。按 Esc 返回上一步或退到主菜单都不会换牌，新开一局才会重抽。接着从四轴、三层、锁轮机芯中选一枚，整局固定。点击卡片或按卡上的数字即可选定。</p>
+<p>弹珠模式下，左侧显示关卡、装备和道具。点击右侧拉杆的球头、杆身或「拉杆」按钮，也可按空格或回车。上方转轮直接显示玻璃弹珠。停轮后，每条线独立向下方弹珠台发射弹珠。</p>
+<div class="examples" aria-label="转轮出球示例"></div>
+<p><strong>关中补给</strong>　弹珠模式下，本关得分达到目标的一半或完成第 2 转时，先满足其一且尚未通关，就能领一次补给。每关至多一次，下一转生效。奇数关选道具，偶数关选融合。融合用满 2 次后，偶数关改为三选一试用弹珠道具。试用效果只持续到本关结束，不占道具槽，也不增加持有数。通关当转只发过关奖励。</p>
+<p><strong>过关奖励</strong>　前五关通过后先选道具。第 1、3、5 关选完道具后，弹珠模式还有名额时单独发融合卡，直计模式直接进入下一关。第 2、4 关选完道具后，再选一件船坞装备。过关奖励从下一关起生效。同一局里，展示过的道具和船坞装备即使没选也不会再出现。</p>
+<div class="controls">
+<nav aria-label="效果类别"></nav>
+<div class="filters">
+<input type="search" aria-label="查找效果" placeholder="搜索名称、效果或代码 ID">
+<select id="group" aria-label="分类"></select>
+<select id="target" aria-label="作用对象"></select>
+<select id="op" aria-label="效果类型"></select>
+<button id="clear">重置</button></div>
+<div class="titles"><span>图标</span><span>名称与 ID</span><span>生效条件与效果</span><span>对象 / 效果</span><span>获取时机</span></div>
+</div>
+<section><!--ROWS--></section>
+<div id="empty" hidden>没有符合条件的效果，试试清空部分筛选条件。</div>
+<p>默认弹珠闯关，转轮分数代表弹珠能量。主菜单点「游戏设置」，点击 1×、2×、4× 或按数字键 1、2、4 调整游戏速度。默认 1×，修改后自动保存。仅停轮后的弹珠和出球口同步加速，转轮速度和计分规则保持不变。</p>
+<p>按 Esc 暂停，可调整游戏速度或返回主菜单。点击主菜单的「继续游戏」或右下角拉杆会恢复本局。暂停设置中还可切换经典或闯关，闯关时可按 T 切换弹珠或直计。确认切换后重新开局。</p>
+<details open><summary>每局最多融合两次，六种颜色共有 30 种方向</summary>
+<p>每次随机给出三张完整的融合卡。看箭头选一张即可，点击或按对应数字键都能选。每种原色只可多算一种颜色，选定后本局不可更换。按 S 或点「保留次数」可跳过这次发牌，第 6 关中途是最后一次机会。融合不占道具槽。标题两侧显示已选的融合，卡面数字是本关所有转轮中可算作目标色的格数变化。</p>
+<p>比如选「红色 → 蓝色」，红七球保留中央槽 ×5，也享受钻石球的边槽 ×2.5。它可以触发两种图案的道具，参与蓝色对子、三同、四同和自动锁轮。转出红七、钻石、钻石，可以凑成蓝色三同，仍然发射一颗红七和两颗钻石。</p>
+<p>融合只按箭头方向生效。上例中的钻石球不会自动算作红色。后来即使拿到「蓝色 → 绿色」，红七球也不会因此算绿色。</p>
+</details>
+<details><summary>转轮出球与落袋计分</summary>
+<p>每条线独立出球。没有配对时取中间 1 颗，两同或三同就发射配对的 2 或 3 颗球。装备星辰面具后按百搭结果出球。每线能量均分给该线弹珠，余数从第一颗起依次分配。四同让本行能量翻倍，球数不变。</p>
+<p>银钉、金钉、弹力鼓分别增加 10%、30%、50%，各次增幅相加。每球的落槽得分为能量 ×（100% + 累计增幅）× 落槽倍率，向下取整。镜面棱镜的额外得分另计。五槽从左到右为 ×1.5、×1、×3、×1、×1.5。红七和钻石会改变对应槽的倍率。</p>
+<p>出球口持续往返，常速时单程 2 秒。停轮即出球，从出球口发射的每颗球都从发出瞬间的位置下落。全部落袋后按 B 查看明细。</p>
+</details>
+<details open><summary>自动改造与锁轮</summary>
+<p>开局随机确定一种图案。每关开始前自动改造，优先增加这种图案或移除其他图案。默认每关改造 1 次，改动持续整局。领航舵轮多给 1 次，强力磁铁多给 2 次，寻宝海图每关额外添一枚红七。</p>
+<p>每轮最初 6 格，最少 3 格，最多 12 格。满轮时装备改为替换其他格子，保留当前停格，优先替换收集目标以外的图案。未锁定的转轮先等概率抽一格。例如加入第二枚红七后，抽中红七的概率从 1/6 升至 2/7。三层机芯按最终停格读取上下相邻图案。</p>
+<p>寻宝鹦鹉每关随机挑一种图案，每轮各添一枚，本关每枚同款加 6 分。搭配联动齿轮可各添两枚，每枚加 12 分。漂流桶向随机一轮添加两枚随机图案。复刻印章复制一轮的停格图案两次。远望镜尝试删两格，保留本局自动收集的图案。</p>
+<p>末轮与其他轮都不同时，风车有 1/3 的机会尝试让它跟随首轮。洗牌机和黄金马蹄只看前三轮的中排。三枚各异时，洗牌机有一半机会尝试凑对。恰有一对时，黄金马蹄有 1/4 的机会尝试凑三同。改变停格时只动未锁定的转轮，且该轮必须有目标图案。</p>
+<p>锁轮机芯在中排出现对子时自动保留其中两列，融合凑出的对子也算，下一转只抽取其余列。没有对子或进入下一关时自动解锁。</p>
+</details>
+<details open><summary>弹珠道具与组合</summary>
+<p>弹珠模式每次选永久道具时都给两张图案道具卡和一张弹珠道具卡，两类道具共用 8 个槽。直计模式只出现图案道具，有 5 个槽。每次选一件，不能刷新或跳过。</p>
+<p>共 87 件道具。54 件图案道具分为图案、组合、甜点、珍宝、方位、街机、好运、花样、色谱九组。33 件弹珠道具分为弹珠、机关、奇遇、航技、异能、潮汐六组。可用「分类」筛选任意一组。</p>
+<p>「色谱」组会区分原色与融合色。例如调色盘需要三枚原色各异，借助融合凑成对子或三同可获得更高加成。纯色火漆只看原色。彩色底片按颜色种数加成，融合色也计入。</p>
+<p>「潮汐」组的纯净琥珀强化单色球，双色风铃强化融合球。分潮桨和聚潮仪的推力方向相反，同时使用时水流相互抵消，边槽加成保留。</p>
+<p>异能组的三件道具适用于所有颜色。分裂种子让每转前两颗球首撞时各分裂出一颗半能量小球，小球独立落袋且不会再次分裂。星爆核心让每颗球首撞时额外连击最近两枚钉或鼓。镜面棱镜在落袋时另计对侧槽得分的 25%，中央槽对应自身。</p>
+<p>双生弹仓复制每转首球的能量和属性，两颗球轨迹独立。头奖灯让首球出球位置正下方的槽本转倍率加 2。持有彩虹桥时，本转每个槽首次有球落袋后，所有槽的倍率都加 0.5，从下一颗落袋的球起生效。</p>
+<p>弹簧靴让每颗球首次撞鼓时强力向上反弹。冰晶钉让每次撞银钉额外增加 10% 碰撞增幅。烟花筒在每颗球第 6 次实际碰撞时额外增加 100% 碰撞增幅。电弧、星爆、流星雨和声呐的额外连击都不计次数。</p>
+<p>点金锤把撞过的银钉变成金钉，效果保留至本关结束。每颗球第一次撞金钉时，电弧线圈额外触发台上三只弹力鼓，铃铛球的撞鼓加成也有效。</p>
+<p>折跃门把碰到侧墙的弹珠送回对侧顶部。回流泵把首次进入第 2 或第 4 槽的球送回对应槽上方。救生筏把进入这两槽的球送回顶部中央。两件都装时，回流泵先触发，再进这两槽之一才触发救生筏。三种效果每球各限一次，保留碰撞增幅，最终只计一次分。</p>
+<p>聚潮仪在台面下半部把球推向中央。接力浮标让落袋位置左右相邻的槽各加 1 倍，每槽本转最多加 3 倍，落袋顺序会影响后续得分。按 B 查看本转触发次数。</p>
+<p>飞镖靶每转随机选一槽，整转倍率加 4。信标塔在每颗球落袋后随机点亮一槽，下一颗落袋的球命中该槽才加 4。两者可叠加。四叶草有 25% 的机会让本球实际落槽倍率加 3，镜面棱镜的镜像得分不享受这项加成。</p>
+<p>萤火瓶每转最多把 8 枚银钉临时变为金钉。若同时持有点金锤，撞到的临时金钉可保留至本关结束。风向标每转随机决定上半场风向，滑翔翼让首撞银钉的球向左或右滑翔，热气球让每颗球初次进入下半场时有一半机会升空。</p>
+</details>
+<details><summary>计分顺序与装备联动</summary>
+<p>四轴机芯分别结算第 1 至 3 轮和第 2 至 4 轮。四枚图案能算作同一种时，该行总分翻倍。四同可以用融合，不能用百搭。三层机芯让上中下三行分别计分。锁轮机芯只结算中排。</p>
+<p>每条线独立计算。先判定百搭和基础分，再计算起始装备、图案道具和船坞装备的加分。所有倍率相乘，最后一次向下取整。指定图案和位置可识别额外颜色，组合按百搭后的结果判定。</p>
+<p>36 件船坞装备分为节奏、改装、联动、轮组、机运、协作六组。独奏号适合让一件图案道具独自提供加分或倍率，二重奏则鼓励同组图案道具同时触发。聚光镜只复制单件图案道具的最高加分。魔术帽从本线已触发的图案道具中随机复制一项加分或倍率。共鸣线圈和余热熔炉只数图案道具。珍珠、百宝箱和轮盘筹码也统计弹珠道具。联动齿轮只放大起始装备，船坞装备不会互相重复触发。</p>
+<p>观星六分仪每转指定一种图案，所有线共用。扭蛋机则每条线独立抽取图案。船长骰盅每线各掷一次骰子。星砂瓶让计分线上每颗星星加 6 分。弹珠模式按 V 查看每条线的触发结果和能量，按 B 查看落袋得分和弹珠道具触发次数。直计模式按 B 查看本转得分。过关后仍可查阅上一转。</p>
+</details>
+</main>
+<script>
+const all=[...document.querySelectorAll('article')], nav=document.querySelector('nav'), query=document.querySelector('input')
+const balls=all.filter(el=>el.dataset.kind==='弹珠')
+for(const [label,line,output] of [
+ ['三异 · 中间的球 1 颗',[1,4,3],[4]],
+ ['两同 · 配对的球 2 颗',[1,4,1],[1,1]],
+ ['三同 · 同款球 3 颗',[6,6,6],[6,6,6]]
+]){
+ const row=document.createElement('figure'), caption=document.createElement('figcaption')
+ caption.textContent=label
+ row.append(caption)
+ for(const id of [...line,0,...output]){
+  if(!id){
+   const arrow=document.createElement('span')
+   arrow.textContent='→'
+   row.append(arrow)
+  }else{
+   const ball=balls[id-1], icon=ball.querySelector('img').cloneNode()
+   icon.alt=ball.querySelector('h2').textContent
+   row.append(icon)
+  }
+ }
+ document.querySelector('.examples').append(row)
+}
+const menus=[...document.querySelectorAll('select')]
+let kind=''
+const kinds=['',...new Set(all.map(el=>el.dataset.kind))]
+for(const k of kinds){
+ const b=document.createElement('button')
+ b.textContent=(k||'全部')+' '+all.filter(el=>!k||el.dataset.kind===k).length
+ b.onclick=()=>{kind=k;menus.forEach(s=>s.value='');setOptions();refresh()}
+ nav.append(b)
+}
+function setOptions(){
+ for(const menu of menus){
+  const field=menu.id
+  menu.replaceChildren(new Option('全部'+menu.getAttribute('aria-label'),''))
+  const possible=all.filter(el=>!kind||el.dataset.kind===kind)
+  for(const v of new Set(possible.map(el=>el.dataset[field])))menu.add(new Option(v,v))
+  menu.onchange=refresh
+ }
+}
+function refresh(){
+ const needle=query.value.trim().toLowerCase().split(/\s+/)
+ let n=0
+ for(const el of all){
+  const content=(el.textContent+Object.values(el.dataset).join(' ')).toLowerCase()
+  el.hidden=!((!kind||el.dataset.kind===kind)&&menus.every(m=>!m.value||el.dataset[m.id]===m.value)&&needle.every(s=>content.includes(s)))
+  if(!el.hidden)n++
+ }
+ ;[...nav.children].forEach((b,i)=>{b.classList.toggle('active',kind===kinds[i]);b.setAttribute('aria-pressed',kind===kinds[i])})
+ document.querySelector('.tally').textContent=n+' / '+all.length
+ document.querySelector('#empty').hidden=n!==0
+}
+query.oninput=refresh
+document.querySelector('#clear').onclick=()=>{kind='';query.value='';setOptions();refresh()}
+setOptions();refresh()
+</script></html>
