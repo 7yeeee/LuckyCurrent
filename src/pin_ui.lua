@@ -233,7 +233,7 @@ local function readout(a)
     elseif a.previous and u.autoNote then
         t(u.autoNote,563,76,mint,1,ink)
     else
-        local count=(u.layout.cols-2)*u.layout.rows
+        local count=u.core=='cascade' and '1~3' or u.core=='orbit' and 4 or (u.layout.cols-2)*u.layout.rows
         t(u.layout.cols..' 列转轮  ·  '..count..' 线',563,76,mint,1,ink)
     end
 end
@@ -293,7 +293,12 @@ function V.rules(u)
     frame(21,10,598,335,'efbd65')
     local faces=Orbs.faces()
     t('弹珠出球规则',180,36,gold,2,ink,true)
-    t('每条线单独出球  ·  四同让本行能量翻倍',180,60,white)
+    local rules={
+        quad='左右各算三枚  ·  四同让本行能量翻倍',grid='上中下三行分别出球',
+        lock='中排对子自动保留，下一转只换其余列',cross='两条斜线和中行分别出球，中心格共用',
+        cascade='中行对子追加上行，三同追加上下行',orbit='四轮首尾相连，各出一组球，四同不翻倍'
+    }
+    t(rules[u.core] or '每条线单独出球',180,60,white)
     local demos={{1,4,5},{3,2,3},{6,6,6}}
     for i,row in ipairs(demos) do
         local y=87+(i-1)*38

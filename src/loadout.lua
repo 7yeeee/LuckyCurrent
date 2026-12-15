@@ -51,10 +51,52 @@ local function entry(a,x,y,id,icons,owned)
     elseif owned then P.spark(gold,x+239,y+11,4) end
 end
 
+-- The left column contains the starting machines. The right column shows
+-- the next three rewards, in the same order as the permanent unlocks.
+local function coreGallery(a,icons)
+    local u=a.game
+    local unlocked=u.unlocked or Cores.initial
+    for i=1,Cores.playable do
+        local id=Cores.order[i]
+        local info=Cores.info[id]
+        local x,y=64+261*math.floor((i-1)/3),94+70*((i-1)%3)
+        local installed=u.core==id
+        local locked=i>unlocked
+        local tint=installed and gold or locked and 'b1c2da' or info.color
+        local status=installed and '已装入' or locked and ('通关 '..(i-Cores.initial)..' 次解锁')
+            or i<=Cores.initial and '初始机芯' or '已解锁'
+        b(installed and gold or locked and '394d67' or '547386',x,y,251,65,5)
+        b(installed and '27474d' or locked and '151e34' or '10253a',x+2,y+2,247,61,4)
+        b(locked and '202c44' or '243950',x+7,y+7,51,51,5)
+        P.blit(icons[id],x+33,y+32,1.15,0,locked and 'a0aec4' or 'ffffff')
+        if locked then
+            -- Keep the reward visible behind a small brass lock.
+            b(ink,x+40,y+38,14,15,4)
+            b(gold,x+42,y+40,10,10,3)
+            b(ink,x+44,y+42,6,7,1)
+            b(ink,x+38,y+46,18,14,3)
+            b(gold,x+40,y+48,14,10,2)
+            P.rect('fff4ac',x+42,y+48,10,1)
+            P.disc(ink,x+47,y+52,1)
+            P.rect(ink,x+46,y+53,2,3)
+        elseif installed then
+            P.spark(white,x+55,y+10,4)
+        end
+        t(info.name,x+102,y+14,tint,1,ink,true)
+        b(installed and gold or locked and '28344b' or '153b50',x+145,y+5,98,18,3)
+        t(status,x+194,y+14,installed and ink or locked and 'ffd794' or mint)
+        for n=1,2 do
+            t(Marbles.description(u,info,n),x+154,y+17+n*16,locked and 'b0bfd3' or white)
+        end
+    end
+    local note=unlocked<Cores.playable and '每次通关六岛解锁一枚' or '重新开局可更换机芯'
+    t('已解锁 '..unlocked..' / '..Cores.playable..'   ·   '..note..'   ·   开局选定后本局固定',320,316,white)
+end
+
 function M.gallery(a,icons,frame)
     frame(48,18,544,319)
     local list,step,equipment=tabs(a)
-    for i,label in ipairs({'道具  '..(#R.list+#R.board), '机芯与装备  '..(#Cores.order+#R.gear+#R.modules)}) do
+    for i,label in ipairs({'道具  '..(#R.list+#R.board), '机芯与装备  '..(Cores.playable+#R.gear+#R.modules)}) do
         local x=168+(i-1)*160
         local active=(i==2)==equipment
         b(active and gold or '10263c',x,26,144,26,4)
@@ -71,19 +113,7 @@ function M.gallery(a,icons,frame)
         t(group and group.name or i==M.coreTab and '机芯' or '起始装备',x+(step-6)/2,71,active and ink or color,1,nil,active)
     end
     if a.book==M.coreTab then
-        for i,id in ipairs(Cores.order) do
-            local x,y=64+261*((i-1)%2),94+104*math.floor((i-1)/2)
-            local info=Cores.info[id]
-            local installed=id~='standard' and a.game.core==id
-            b(installed and gold or '547386',x,y,251,96,5)
-            b('10253a',x+2,y+2,247,92,4)
-            P.blit(icons[id],x+38,y+47,1.55)
-            t(info.name,x+156,y+18,info.color,1,ink,true)
-            t(Marbles.description(a.game,info,1),x+156,y+39,white)
-            t(Marbles.description(a.game,info,2),x+156,y+55,white)
-            t(installed and '已装入' or id=='standard' and '仅供对照' or Cores.board(id),x+156,y+76,installed and gold or dim)
-        end
-        t('开局三选一  ·  本局机芯固定，重新开局时可更换',320,314,white)
+        coreGallery(a,icons)
     elseif a.book==0 then
         for i,id in ipairs(R.gear) do
             entry(a,64+261*((i-1)%2),94+70*math.floor((i-1)/2),id,icons,a.game.gear==id)

@@ -270,7 +270,10 @@ function UI.popup(a,sprites)
         end
         local rule='每轮只结算最高一项'
         if run then
-            if layout.cols==4 then rule='每行 123 和 234 相加，四枚相同行分翻倍'
+            if a.game.core=='cross' then rule='左上至右下、中行、左下至右上各算一线'
+            elseif a.game.core=='cascade' then rule='中行对子加上行，三同加上下两行'
+            elseif a.game.core=='orbit' then rule='123、234、341、412 各计一次，四同不翻倍'
+            elseif layout.cols==4 then rule='每行 123 和 234 相加，四枚相同行分翻倍'
             elseif layout.rows==3 then rule='上下行取相邻格，三行计分后相加'
             elseif layout.lock then rule='中排对子自动保留两列，下一转只转其余列'
             else rule='每关自动增删转轮图案，改造保留整局' end

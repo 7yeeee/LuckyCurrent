@@ -4,6 +4,7 @@ local P=require('src.pixel')
 local g=love.graphics
 local Marbles=require('src.marbles')
 local Orbs=require('src.orb_ui')
+local Guides=require('src.reel_guides')
 local r,b,d,q=P.rect,P.box,P.disc,P.poly
 local ink,cream='10182b','fff4b5'
 local Slot={}
@@ -55,8 +56,10 @@ function Slot.build()
     banks={
         standard=paper(100,62,58),
         quad=paper(74,62,58),
+        orbit=paper(74,62,42),
         grid=paper(100,26,24)
     }
+    banks.cross,banks.cascade=banks.grid,banks.grid
 end
 
 local function divider(x)
@@ -108,17 +111,24 @@ function Slot.hit(a,x,y)
     local i=math.floor((x-left)/(bank.width+4))+1
     local reel=a.reels.list[i]
     if not reel or (x-left)%(bank.width+4)>=bank.width then return end
-    local delta=u.core=='grid' and 1-math.floor((y-top)/bank.pitch) or 0
+    local delta=bank==banks.grid and 1-math.floor((y-top)/bank.pitch) or 0
     local id=reel.strip[(math.floor(reel.pos+.5)-1+delta)%#reel.strip+1]
     return 'orb'..id
+end
+
+local function centre(bank,column)
+    return left+(column-1)*(bank.width+4)+bank.width/2
 end
 
 local function source(u,line,j,origin)
     local column,count,id=Marbles.source(line,u.symbols,u.core,j)
     if origin then column=origin+(u.core=='quad' and j-1 or 0) end
-    local width=(banks[u.core] or banks.standard).width
-    local x=left+(column-1)*(width+4)+width/2
-    local y=u.core=='grid' and 24+(j-1)*26 or 50
+    -- A launch stores its local position in the scoring trio. For crossed
+    -- or wrapping windows both physical coordinates can differ from it.
+    local cell=line.cells and line.cells[column]
+    local bank=banks[u.core] or banks.standard
+    local x=centre(bank,cell and cell.col or column)
+    local y=bank==banks.grid and 50+((cell and cell.row or j)-2)*bank.pitch or 50
     return x,y,count,id
 end
 
@@ -126,6 +136,8 @@ function Slot.feed(a)
     local u,v=a.game,a.pin
     if u.spinning or not u.result or not u.batch then return end
     local lines=u.result.lines or {u.result}
+    local grid=banks[u.core]==banks.grid
+    local misses={}
     for j,line in ipairs(lines) do
         local x,y,base,id=source(u,line,j)
         local col=Marbles.types[id].color
@@ -141,26 +153,40 @@ function Slot.feed(a)
                 end
             end
         end
-        local compact=u.core=='grid' and #heads>1
-        local spacing=compact and 7 or 10
+        local compact=grid and #heads>1
+        local rightRail=u.core=='cross' or u.core=='cascade'
+        local spacing=compact and (rightRail and 5 or 7) or 10
         local half=15+math.ceil((#heads-1)*spacing/2)
         local bx=x+47-half
+        local by=grid and y or y+27
+        local border
         if u.core=='quad' then
             -- Both windows can borrow the same physical column or cross.
             -- Keep their summaries on opposite sides of the centre seam.
             bx=j==1 and math.min(317-half,x-half-3) or math.max(323+half,x+half+3)
             bx=math.max(left+half+2,math.min(left+306-half,bx))
+        elseif u.core=='orbit' then
+            -- One summary below the starting reel of each circular window.
+            bx,by=centre(banks.orbit,line.cells[1].col),80
+        elseif rightRail then
+            -- Diagonals can all source the same centre ball. Give each
+            -- line a reserved summary at its physical right endpoint.
+            bx,by,half=455,50+(line.cells[3].row-2)*26,17
+            border=Guides.colors[line.cells[1].row]
         end
-        local by=u.core=='grid' and y or y+27
-        if line.kind=='miss' then
-            local radius=u.core=='grid' and 11 or 26
+        local key=x+640*y
+        if line.kind=='miss' and not misses[key] then
+            misses[key]=true
+            local radius=grid and 11 or u.core=='orbit' and 20 or 26
             b(col,x-radius-2,y-radius-1,radius*2+4,radius*2+2,5,.18)
             P.spark('ffffff',x+radius-4,y-radius+3,3)
         end
-        if count>base then b('ffdf61',bx-half-1,by-9,half*2+2,18,4) end
+        if count>base then border='ffdf61' end
+        if border then b(border,bx-half-1,by-9,half*2+2,18,4) end
         b(ink,bx-half,by-8,half*2,16,4)
+        local offset=rightRail and (compact and 6 or 9) or 8
         for i,face in ipairs(heads) do
-            P.blit(face,bx-half+8+spacing*(i-1),by,compact and 9/11 or 1)
+            P.blit(face,bx-half+offset+spacing*(i-1),by,compact and 9/11 or 1)
         end
         P.text('×'..count,bx+half-9,by,#heads>1 and cream or col,1,nil,true)
     end
@@ -186,8 +212,8 @@ end
 
 function Slot.draw(a,sprites)
     local u,reels=a.game,a.reels
-    local grid=u.core=='grid'
     local bank=banks[u.core] or banks.standard
+    local grid=bank==banks.grid
     local width=bank.width
     local matched=not reels.spinning and a.matched
     g.push('all')
@@ -210,6 +236,8 @@ function Slot.draw(a,sprites)
         end
         if u.locked[i] then lock(x+12) end
     end
+    local result=not reels.spinning and u.result
+    Guides.draw(u.core,left+width/2,50,width+4,bank.pitch,true,a.time,result)
     local phase=math.floor(a.time*(matched and a.hittime<1.1 and 14 or 6))
     for _,side in ipairs({1,-1}) do
         local rail=side==1 and 160 or 479
@@ -221,7 +249,11 @@ function Slot.draw(a,sprites)
         end
         local x=side==1 and 156 or 484
         if grid then
-            for y=24,76,26 do pointer(x,side,y,true) end
+            for row=1,3 do
+                if u.core~='cascade' or Guides.active(result,row) then
+                    pointer(x,side,50+(row-2)*bank.pitch,true)
+                end
+            end
         else
             pointer(x,side,50,false)
         end

@@ -66,11 +66,17 @@ local choices={
     trial={title='本关道具试用',verb='试用'},
     dock={title='选择船坞装备',verb='装备'}
 }
-local firstCores={Cores.order[1],Cores.order[2],Cores.order[3]}
+-- Keep the large three-card opening on a new save. Once a core is
+-- unlocked, the second row contains only the available extra cores.
+local function coreRect(i,count)
+    local row=math.floor((i-1)/3)
+    local n=row==0 and 3 or count-3
+    return 229+196*((i-1)%3-(n-1)/2),76+112*row,182,105
+end
 local cardH,fusionH=204,244
 local function offers(a)
     if a.page=='starter' then return a.game.starters end
-    if a.page=='core' then return firstCores end
+    if a.page=='core' then return {unpack(Cores.order,1,a.game.unlocked)} end
     return a.game.offers
 end
 local function cardX(i)
@@ -100,7 +106,11 @@ function V.hit(a,x,y)
         if a.page=='fusion' and contains(x,y,416,331,131,24) then return 'skipFusion' end
         local n=#offers(a)
         for i=1,n do
-            if contains(x,y,cardX(i),81,154,a.page=='fusion' and fusionH or cardH) then return pickId(a.page,i) end
+            if a.page=='core' and n>Cores.initial then
+                if contains(x,y,coreRect(i,n)) then return pickId(a.page,i) end
+            elseif contains(x,y,cardX(i),81,154,a.page=='fusion' and fusionH or cardH) then
+                return pickId(a.page,i)
+            end
         end
         if choices[a.page].back and contains(x,y,251,304,138,30) then return 'back' end
     elseif a.page=='end' then
@@ -260,7 +270,12 @@ local function indicators(a)
     local game=a.game
     local layout=Reels.layout(game.core)
     if game.layout.rows==3 then
-        for _,y in ipairs({120,208}) do
+        local rows={120,208}
+        if game.core=='cascade' then
+            local lines=not game.spinning and game.result and game.result.lines or {}
+            rows={lines[2] and 120 or nil,lines[3] and 208 or nil}
+        end
+        for _,y in ipairs(rows) do
             for _,side in ipairs({-1,1}) do
                 local x=320+side*183
                 q(ink,x+side*5,y-8,x-side*8,y,x+side*5,y+8)
@@ -287,19 +302,19 @@ local function hint(a)
         msg,c='达到目标！本关获得 '..u.score..' 分',gold
     elseif not u.result then
         local rules={quad='每行左右各算一组',grid='上中下三行同时计分',
-            lock='出现对子时自动保留'}
+            lock='出现对子时自动保留',cross='中行和两条斜线',cascade='中行命中追加计分线',orbit='首尾相连，每轮起算'}
         local note=u.autoNote or rules[u.core] or '按空格拉杆'
         msg=Cores.board(u.core)..'  ·  '..note
     elseif u.phase=='lost' then
         msg='本关还差 '..(u.target-u.score)..' 分'
     elseif u.result.lines then
         local res=u.result
-        if u.layout.rows==3 then
+        if u.core~='quad' then
             local parts={}
-            for i,label in ipairs({'上','中','下'}) do
-                parts[i]=label..' '..res.rowScores[i]..(res.doubled[i] and '★' or '')
+            for i,line in ipairs(res.lines) do
+                parts[i]=line.label..' '..line.score
             end
-            msg=table.concat(parts,' + ')..' = '..res.score
+            msg=table.concat(parts,' + ')..(#parts>1 and ' = '..res.score or '')
         else
             local calc=res.lines[1].score..' + '..res.lines[2].score
             msg=res.doubled[1] and '四同！ ('..calc..') ×2' or '左 '..res.lines[1].score..' + 右 '..res.lines[2].score
@@ -370,7 +385,7 @@ local function choiceHeader(a)
     if page=='starter' then
         text=(u.marble and '弹珠模式' or '直计模式')..'   ·   每局随机 3 件   ·   下一步选机芯'
     elseif page=='core' then
-        text='开局   2 / 2   ·   已选装备  '..R.info[u.starters[a.starter]].name..'   ·   机芯本局固定'
+        text='已选装备  '..R.info[u.starters[a.starter]].name..'   ·   机芯 '..u.unlocked..' / '..Cores.playable..'   ·   本局固定'
     elseif page=='fusion' then
         local remaining=Fusion.limit-Fusion.count(u.fusion)
         local when=u.mid and '关中补给' or '过关奖励'
@@ -403,6 +418,12 @@ local function choiceFooter(a)
         btn.page=page
         local x,y,c=UI.face(a,btn,'slate')
         t(back..'  [Esc]',x,y,c,1,ink)
+        if page=='core' then
+            local nextId=Cores.order[u.unlocked+1]
+            local nextText=u.unlocked<Cores.playable and '通关解锁  '..Cores.info[nextId].name or '全部机芯已解锁'
+            t('点击卡片或按 1～'..u.unlocked,137,319,white,1,ink)
+            t(nextText,503,319,mint,1,ink,true)
+        end
     else
         local dock=page=='dock'
         local owned=dock and {u.gear,unpack(u.modules)} or u.items
@@ -454,10 +475,42 @@ local function fusion(a)
     t(last and '最后一次机会  ·  放弃后本局不再发融合卡' or '保留原色和能力  ·  跳过后可等下次发牌',241,343,mint,1,ink)
 end
 
+local function coreCard(a,id,i,count)
+    local info=Cores.info[id]
+    local fresh=a.progress.fresh==id
+    local color=info.color
+    local hot=a.hover==pickId('core',i)
+    local x,y,w,h=coreRect(i,count)
+    if hot then y=y-(a.pressed==a.hover and 0 or 2) end
+    frame(x,y,w,h,hot and white or fresh and gold or color)
+    b(fresh and '38263b' or '101c37',x+5,y+5,w-10,55,5)
+    d(color,x+33,y+32,24,nil,hot and .29 or .14)
+    P.blit(icons[id],x+33,y+32+math.floor(math.sin(a.time*2+i)*1.5),1.25)
+    t(info.name,x+115,y+21,color,2,ink,true)
+    b(hot and white or fresh and gold or color,x+63,y+38,106,17,3)
+    b(ink,x+65,y+39,16,15,2)
+    t(tostring(i),x+73,y+46,white,1,nil,true)
+    local label=id=='lock' and '3×1  锁轮' or Cores.board(id)
+    t(fresh and '新解锁' or hot and '立即开局' or label,x+125,y+46,ink,1,nil,true)
+    if fresh then
+        P.spark(gold,x+9,y+10,4)
+        P.spark(white,x+171,y+35,3+math.floor(math.sin(a.time*6)))
+    end
+    local one=Marbles.description(a.game,info,1)
+    if id=='quad' then one='四列转轮，左右各算三枚' end
+    t(one,x+w/2,y+72,white)
+    t(Marbles.description(a.game,info,2),x+w/2,y+89,white)
+end
+
 local function reward(a)
     local u=a.game
     local options=offers(a)
     choiceHeader(a)
+    if a.page=='core' and #options>Cores.initial then
+        for i,id in ipairs(options) do coreCard(a,id,i,#options) end
+        choiceFooter(a)
+        return
+    end
     for i,id in ipairs(options) do
         local info=Cores.info[id] or R.info[id]
         local group=R.groups[info.group]
@@ -517,7 +570,16 @@ local function ending(a)
     b(a.hover=='home' and '376880' or '193046',430,51,55,24,4)
     t('主菜单',457,63,white,1,ink)
     t(won and '六岛通关！' or '本次航行结束',320,71,won and gold or 'ff998d',2,ink,true)
-    t(won and '成功抵达月潮岛' or ('第 '..u.stage..' 关 '..u.islands[u.stage]..'   还差 '..(u.target-u.score)..' 分'),320,102,white)
+    if won and u.award then
+        local info=Cores.info[u.award]
+        b('13213c',174,86,292,29,4)
+        P.blit(icons[u.award],195,100,.68)
+        t('解锁 '..info.name,265,100,info.color,1,ink,true)
+        t(a.progress.dirty and '进度保存失败' or '下局可选  '..u.unlocked..' / '..Cores.playable,393,100,a.progress.dirty and 'ff9272' or gold,1,ink,true)
+        P.spark(gold,207,90,3)
+    else
+        t(won and '成功抵达月潮岛  ·  机芯已全部解锁' or ('第 '..u.stage..' 关 '..u.islands[u.stage]..'   还差 '..(u.target-u.score)..' 分'),320,102,white)
+    end
     for j=1,6 do
         local x=195+50*(j-1)
         r('112239',x-21,119,42,44)
@@ -605,7 +667,7 @@ local function receipt(a,sprites)
     local help='先加后乘，最后向下取整   ·   按 B 返回'
     if lines then
         local row=res.row
-        help=(u.result.doubled[row] and '本行四同 ×2' or '本行合计')..'  '..u.result.rowScores[row]..' 分    ·    ← → 切线    B 返回'
+        help=(u.result.doubled[row] and '本行四同 ×2' or u.core=='cross' and '本线合计' or '本行合计')..'  '..u.result.rowScores[row]..' 分    ·    ← → 切线    B 返回'
     end
     if u.marble then
         local sum,extra,counts,balls=0,0,{},{}

@@ -5,6 +5,8 @@ return function(a,dir)
     require('tests.voyage_spec')
     require('tests.cores_spec')()
     require('tests.fixed_core_spec')
+    require('tests.advanced_core_spec')
+    require('tests.progress_spec')
     require('tests.pegboard_spec')
     require('tests.sweep_spec')
     require('tests.board_items_spec')
@@ -153,6 +155,11 @@ return function(a,dir)
     game.starters={'sail','helm','diver'}
     click(320,171)
     assert(a.page=='core' and not game.gear and a.starter==2)
+    assert(game.unlocked==3 and a.progress.unlocked==3)
+    key('4')
+    key('kp5')
+    key('6')
+    assert(a.page=='core' and not game.selected)
     draw('selectCore')
     key('escape')
     assert(a.page=='starter' and not a.starter)
@@ -706,11 +713,16 @@ return function(a,dir)
     end
     assert(game.phase=='won' and a.page=='end' and #game.history==6)
     assert(table.concat(game.fusion)=='210000')
+    assert(game.award=='cross' and game.unlocked==4 and a.progress.unlocked==4)
+    assert(require('src.progress').load(a.storage).unlocked==4)
     draw('autoWon')
     key('space')
     assert(a.page=='starter' and not game.gear and a.speed==4)
     key('kp3')
     assert(a.page=='core')
+    key('5')
+    assert(a.page=='core')
+    draw('fourCores')
     key('kp3')
     assert(game.gear=='diver' and game.core=='lock')
     assert(table.concat(game.fusion)=='000000' and not a.fused)
@@ -730,6 +742,7 @@ return function(a,dir)
         end
     end
     assert(game.phase=='lost' and a.page=='end')
+    assert(a.progress.unlocked==4 and not game.award)
     draw('autoLost')
     click(457,62)
     assert(a.page=='title' and not a.resume)
@@ -847,10 +860,109 @@ return function(a,dir)
     step(140)
     assert(a.game.score>=4 and a.game.spins==1)
     draw()
+
+    -- Two direct clears unlock the remaining cores even after toggling
+    -- between modes. Then play all three in the pin cabinet.
+    local function restartAtCore()
+        key('r')
+        key('return')
+        game=a.game
+        assert(a.page=='starter')
+        game.starters={'sail','helm','diver'}
+        game.lootRng=function() return 1 end
+        key('1')
+        assert(a.page=='core')
+    end
+    restartAtCore()
+    for index=4,6 do
+        local id=require('src.cores').order[index]
+        assert(game.unlocked==index and not game.marble)
+        if index==4 then click(320,236)
+        elseif index==5 then
+            key('kp6')
+            assert(a.page=='core')
+            draw('fiveCores')
+            key('kp5')
+        else
+            draw('sixCores')
+            click(517,234)
+        end
+        assert(game.core==id and a.page=='main')
+        game.rng=function() return 6 end
+        for stage=1,(index==6 and 1 or 6) do
+            game.target=index==6 and 1e8 or 1
+            key('space')
+            for tick=1,200 do
+                step(1)
+                if not game.spinning then break end
+            end
+            assert(game.result and game.result.lines)
+            if stage==1 then draw(id..'Direct') end
+            step(54)
+            if index==6 then break end
+            if stage<6 then
+                assert(a.page=='reward')
+                key('1')
+                if a.page=='dock' then key('2') end
+            end
+        end
+        if index<6 then
+            assert(a.page=='end' and game.unlocked==index+1)
+            assert(game.award==require('src.cores').order[index+1])
+            draw(id..'Win')
+            key('b')
+            key('escape')
+            assert(a.page=='end' and game.unlocked==index+1)
+            key('space')
+            key('1')
+        end
+    end
+    key('escape')
+    key('t')
+    key('return')
+    game=a.game
+    assert(a.page=='starter' and game.marble and game.unlocked==6)
+    for index=4,6 do
+        if index>4 then restartAtCore() else key('1') end
+        local id=require('src.cores').order[index]
+        key(tostring(index))
+        assert(game.core==id and game.phase=='ready')
+        -- Choose a real stop on each edited strip with the same central symbol.
+        local function stopsFor(v)
+            local stops={}
+            for i,strip in ipairs(game.strips) do
+                stops[i]=v
+                if game.modified[i] then
+                    for j,s in ipairs(strip) do if s==v then stops[i]=j break end end
+                end
+            end
+            result(unpack(stops))
+        end
+        stopsFor(6)
+        if index==4 then
+            click(76,119)
+            draw('allCoresBook')
+            key('escape')
+        end
+        key('space')
+        for tick=1,200 do step(1) if game.phase=='drop' then break end end
+        assert(game.phase=='drop' and #game.result.lines==(index==6 and 4 or 3))
+        step(5)
+        draw(id..'Pin')
+        game.target=1e8 -- keep the test on this island to inspect all lines
+        settle()
+        key('v')
+        for i=2,#game.result.lines do key('right') end
+        assert(a.line==#game.result.lines)
+        draw(id..'Receipt')
+        key('escape')
+    end
+    assert(a.progress.unlocked==6 and require('src.progress').load(a.storage).unlocked==6)
+    print('OK: multi-run unlocks, 3/4/5/6 selectable cores, direct and pin cabinets, receipts')
     if dir then
         require('src.voyage_ui').exportCatalog(dir)
         local result=assert(io.open(dir..'/tests-passed.txt','w'))
-        result:write('OK: main menu, gear, speeds 1/2/4, pin table, drops, 4 reels, 3 rows, locks, fixed cores, 87 items, 6 starters, 36 dock modules, two optional fusions and board trials, 300 simulations, 96 manual loadouts, 6 stages, classic and display\n')
+        result:write('OK: main menu, gear, speeds 1/2/4, pin table, drops, 4 reels, 3 rows, locks, 3 initial cores and 3 permanent unlocks, 87 items, 6 starters, 36 dock modules, two optional fusions and board trials, 300 simulations, 96 manual loadouts, 6 stages, classic and display\n')
         result:close()
     end
     print('OK: input, modal focus, reel sequence, win, loss, restart, fullscreen and resize')

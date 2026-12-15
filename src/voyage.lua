@@ -13,8 +13,9 @@ Run.maxSpins=6
 Run.docks={[2]=1,[4]=2}
 Run.voyage=true
 
-function Run.new(rng,lootRng,marble)
+function Run.new(rng,lootRng,marble,unlocked)
     local self=setmetatable({marble=marble==true,rng=rng or love.math.random,lootRng=lootRng or love.math.random},Run)
+    self.unlocked=unlocked or Cores.initial
     self:reset()
     return self
 end
@@ -68,6 +69,7 @@ local function configure(self,core)
 end
 
 function Run:reset()
+    self.winRecorded,self.award=false,nil
     self.items,self.modules,self.history={},{},{}
     self.seen,self.dealt,self.seed={},false,1
     self.starters={unpack(Relics.gear,1,3)}
@@ -104,6 +106,13 @@ end
 
 function Run:setCore(core)
     if self.phase~='outfit' or not Cores.info[core] then return false end
+    if core~='standard' then
+        local available=false
+        for i=1,self.unlocked do
+            if Cores.order[i]==core then available=true break end
+        end
+        if not available then return false end
+    end
     configure(self,core)
     self.target,self.selected=self.targets[1],true
     return true

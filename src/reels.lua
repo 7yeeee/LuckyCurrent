@@ -1,5 +1,5 @@
 local strips = require("src.strips")
-local P,Cabinet,g
+local P,Cabinet,Guides,g
 local Reels = {}
 Reels.__index = Reels
 
@@ -9,7 +9,7 @@ local top,center,height = 97,164,134
 local motionShader,stock
 
 function Reels.layout(core)
-    return core=='quad' and quad or normal
+    return (core=='quad' or core=='orbit') and quad or normal
 end
 
 local function symbol(sprite,x,y,scale,shadow)
@@ -48,12 +48,14 @@ end
 
 function Reels.build()
     P,Cabinet,g=require('src.pixel'),require('src.cabinet'),love.graphics
+    Guides=require('src.reel_guides')
     motionShader=g.newShader('assets/shaders/motion.glsl')
     stock={
         standard=style(88,2,3),
         quad=style(88,1.5,3),
         grid=style(44,1,1)
     }
+    stock.orbit,stock.cross,stock.cascade=stock.quad,stock.grid,stock.grid
     -- Gentle glass shading leaves the top and bottom scoring rows legible.
     stock.grid.shading=P.canvas(normal.width,height,function()
         for j=0,13 do
@@ -211,10 +213,10 @@ local function highlight(sprite,bank,x,y,width,t,hittime)
     P.rect(c,left+width-2,upper,2,h)
 end
 
-function Reels:draw(sprites,matched,t,hittime)
+function Reels:draw(sprites,matched,t,hittime,result)
     local layout=Reels.layout(self.core)
-    local grid=self.core=='grid'
     local bank=stock[self.core] or stock.standard
+    local grid=bank==stock.grid
     local width=layout.width
     if layout==quad then quadBezel() end
     for i,r in ipairs(self.list) do
@@ -245,6 +247,8 @@ function Reels:draw(sprites,matched,t,hittime)
         g.setBlendMode('alpha')
         g.setScissor()
     end
+    Guides.draw(self.core,layout.xs[1],center,layout.xs[2]-layout.xs[1],
+        bank.pitch,false,t,not self.spinning and result)
 end
 
 return Reels

@@ -9,6 +9,7 @@ local mint = {'12445a','00857c','14dbaf','86ffdd'}
 local violet = {'482259','7234af','ae65ff','efa7ff'}
 local flame = {'762334','cd3536','fe6936','ffd477'}
 local cobalt = {'283473','1761aa','29bce8','a2fff7'}
+local rose = {'642047','b72c59','fa577a','ffbfa8'}
 local draw = {}
 
 local function seven(x,y)
@@ -182,6 +183,119 @@ function draw.lock()
     r('755076',28,27,2,1)
     r(amber,23,35,13,1)
     s(white,22,24,2)
+end
+
+-- Three luminous tracks pass through a single ruby in the central socket.
+function draw.cross()
+    panel(2,1,36,38,rose)
+    b(ink,5,4,30,30,3)
+    b('442145',6,5,28,28,3)
+    for _,y in ipairs({9,29}) do
+        b(ink,16,y-4,9,9,2)
+        b('764062',17,y-3,7,7,2)
+        r('bc6583',18,y-2,5,1)
+    end
+    for i=-13,13 do
+        local x=20+i
+        for _,y in ipairs({19+i,19-i}) do
+            r(ink,x,y-4,1,9)
+            r('ec3256',x,y-3,1,7)
+            r('ff8196',x,y-2,1,4)
+            r(ivory,x,y-1,1,2)
+        end
+    end
+    b(ink,0,16,40,7,2)
+    r(amber,1,17,38,5)
+    r(gold,1,17,38,4)
+    r(white,1,18,38,1)
+    for _,x in ipairs({7,33}) do
+        for _,y in ipairs({6,32}) do
+            d(ink,x,y,5)
+            d(rose[4],x,y,4)
+            gem(x,y)
+        end
+        lamp(x,19,flame[3])
+    end
+    d(ink,20,19,7)
+    d(amber,20,19,6)
+    d(gold,20,18,5)
+    d(white,20,18,4)
+    seven(20,19)
+    s(white,15,14,2)
+    s(ivory,34,32,2)
+end
+
+-- Tiered rows rise and fall away from the red starting line.
+function draw.cascade()
+    panel(5,1,30,38,cobalt)
+    b(ink,8,4,24,30,3)
+    for _,y in ipairs({9,29}) do
+        for i=0,2 do
+            local x=12+i*8
+            b('238ac1',x-3,y-4,7,9,1)
+            b(ice,x-3,y-4,7,7,1)
+            gem(x,y)
+        end
+    end
+    axle(0,19,40)
+    b(ink,2,11,36,16,3)
+    b(amber,3,12,34,14,2)
+    b(gold,3,12,34,12,2)
+    r(ivory,5,12,30,1)
+    for _,x in ipairs({10,20,30}) do
+        b(ink,x-5,13,11,12,2)
+        b('f5b586',x-4,14,9,10,1)
+        b(white,x-4,14,9,8,1)
+        seven(x,19)
+    end
+    for _,v in ipairs({{5,13,-1},{34,26,1}}) do
+        local x,y,k=unpack(v)
+        q(ink,x-3,y,x-3,y+k*5,x-5,y+k*5,x,y+k*13,
+            x+5,y+k*5,x+3,y+k*5,x+3,y)
+        q('2af4fb',x-2,y,x-2,y+k*6,x-4,y+k*6,x,y+k*11,
+            x+4,y+k*6,x+2,y+k*6,x+2,y)
+        r(white,x-1,y+(k<0 and -8 or 1),1,7)
+    end
+    s(white,31,8,2)
+    s('64deff',7,28,2)
+end
+
+-- Four ceramic reel stations alternate with arrows tangent to the rail.
+function draw.orbit()
+    d(ink,20,20,19)
+    d(copper,20,20,18)
+    d(amber,20,19,17)
+    d('ffe064',20,18,16)
+    d(ivory,20,18,14)
+    d(ink,20,19,14)
+    d('643550',20,19,12)
+    d('2b1d3c',20,20,11)
+    for i,v in ipairs({{1,0},{0,1},{-1,0},{0,-1}}) do
+        local dx,dy=unpack(v)
+        local x,y=20+11*dx-11*dy,19+11*dy+11*dx
+        local tx,ty=dx+dy,dy-dx
+        q(ink,x+4*tx,y+4*ty,x+4*ty-2*tx,y-4*tx-2*ty,
+            x-4*ty-2*tx,y+4*tx-2*ty)
+        q(gold,x+3*tx,y+3*ty,x+3*ty-tx,y-3*tx-ty,
+            x-3*ty-tx,y+3*tx-ty)
+        r(ivory,x+tx-1,y+ty-1,2,2)
+        x,y=20+13*dx,19+13*dy
+        b(ink,x-6,y-6,13,13,4)
+        b(amber,x-5,y-5,11,11,3)
+        b(ivory,x-5,y-5,11,9,3)
+        b(white,x-4,y-5,9,8,2)
+        if i==2 then gem(x,y)
+        elseif i==3 then cherry(x,y)
+        else seven(x,y) end
+    end
+    d(ink,20,19,6)
+    d(amber,20,19,5)
+    d(gold,20,18,4)
+    d(wine,20,19,3)
+    d(red,20,18,2)
+    r(white,19,17,2,1)
+    s(white,15,4,2)
+    s(ivory,25,33,2)
 end
 
 local M = {}

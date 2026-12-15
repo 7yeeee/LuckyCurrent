@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>幸运潮汐 · 效果目录 v0.22</title>
+<title>幸运潮汐 · 效果目录 v0.23</title>
 <style>
 *{box-sizing:border-box}
 :root{color-scheme:dark;--sea:#69e4cd;--gold:#ffda72;--paper:#fff6db;--muted:#a5beca;--line:#315063}
@@ -46,8 +46,8 @@ summary{cursor:pointer;color:var(--sea)}details p{margin:10px 0 0}
 @media(max-width:490px){article{grid-template-columns:52px 1fr 1fr}.identity{grid-column:2}.rules{grid-column:2/4;grid-row:2}.tags{grid-column:3;grid-row:1}.source{grid-column:2/4}.tally{font-size:18px}h1{font-size:26px}input{flex-basis:100%}}
 </style>
 <main>
-<header><div><div class="brand"><span>LUCKY</span> TIDE</div><h1>幸运潮汐 · 效果目录 v0.22</h1></div><div aria-live="polite" class="tally"></div></header>
-<p>在主菜单点「开始游戏」或右下角拉杆，也可以按回车、空格。每局从 6 件起始装备中随机抽出 3 件，由你选 1 件。按 Esc 返回上一步或退到主菜单都不会换牌，新开一局才会重抽。接着从四轴、三层、锁轮机芯中选一枚，整局固定。点击卡片或按卡上的数字即可选定。</p>
+<header><div><div class="brand"><span>LUCKY</span> TIDE</div><h1>幸运潮汐 · 效果目录 v0.23</h1></div><div aria-live="polite" class="tally"></div></header>
+<p>在主菜单点「开始游戏」或右下角拉杆，也可以按回车、空格。每局从 6 件起始装备中随机抽出 3 件，由你选 1 件。按 Esc 返回上一步或退到主菜单都不会换牌，新开一局才会重抽。接着从已解锁的机芯中选一枚，整局固定。点击卡片或按卡上的数字即可选定。</p>
 <p>弹珠模式下，左侧显示关卡、装备和道具。点击右侧拉杆的球头、杆身或「拉杆」按钮，也可按空格或回车。上方转轮直接显示玻璃弹珠。停轮后，每条线独立向下方弹珠台发射弹珠。</p>
 <div class="examples" aria-label="转轮出球示例"></div>
 <p><strong>关中补给</strong>　弹珠模式下，本关得分达到目标的一半或完成第 2 转时，先满足其一且尚未通关，就能领一次补给。每关至多一次，下一转生效。奇数关选道具，偶数关选融合。融合用满 2 次后，偶数关改为三选一试用弹珠道具。试用效果只持续到本关结束，不占道具槽，也不增加持有数。通关当转只发过关奖励。</p>
@@ -282,19 +282,37 @@ summary{cursor:pointer;color:var(--sea)}details p{margin:10px 0 0}
 <div class="icon"><img alt="" width="48" height="48" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACgAAAAoCAMAAAC7IEhfAAAAQlBMVEUAAAAUGS7//vQU26//87v8iSeG/90AhXxpY4T/343kwIzix6b/0Tv6KUP/flSSFzSXPi3FnXSsfGq6/+2XgJYSRFruDgn7AAAAAXRSTlMAQObYZgAAAQdJREFUeJzNlN2SgyAMRk3AQgUKruv7v+omoFRmkm57tfvdnAEOGuVnmv48oGf00ABYa0UOojEG5nkWOb6ZZvKAxOGBL2qEq4fmRboJN4M0sXVKPExwyPG1cO8FOjjEG+CdQpXeRXYRPDrnFg9+kdlFbrtlUdlFWxNUfiYCifWzMahkEyKL6fFIKagkaQLLYs455aCSpFNEbAMyqxhbjSnnoLK+uonUrsXLrGKpIrXrgEySTvGX31Pg/f/42RKuX7z4QeVzm63UsXqF20X85niFXdwd73je8xI3ziE2Uz0z236eLjb17NvzvO6AkdYpRpHXG6B2llJEjncPzeQBieO99+b9+K/zA2t+GO1PQXhkAAAAAElFTkSuQmCC"></div>
 <div class="identity"><small>机芯 · 4×1  2线</small><h2>四轴机芯</h2><code>quad</code></div>
 <div class="rules">加装第 4 轮，左右各算三枚<br>同一行四枚相同，行分翻倍</div>
-<div class="tags"><span>转轮</span><span>机台结构</span></div><div class="source">开局三选一，整局固定</div>
+<div class="tags"><span>转轮</span><span>机台结构</span></div><div class="source">初始可选，整局固定</div>
 </article>
 <article data-kind="机芯" data-group="3×3  3线" data-target="计分线" data-op="机台结构" style="--accent:#d5a0ff">
 <div class="icon"><img alt="" width="48" height="48" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACgAAAAoCAMAAAC7IEhfAAAAP1BMVEUAAAAUGS7//vTvp/+uZf/53/8iUqVr/eVyNK8tgUp8xkkGntJc7vH/uY/6KUOSFzSLZ63/8nX/flT/l9JIIll0rCmCAAAAAXRSTlMAQObYZgAAAWRJREFUeJydlAmOwyAMRdlCSJshpXD/s44XlpZA2hkLRdb3E5ZxbCH+aHJqHafI9MDeSGmUmZrs7xtnriR8pTZGLWQQga+tHhqRUshVOm3gwm273dSCl9u7VeyxZhxAAK6rZnHjsFV3IJemGWAYXEHc6EDY7mrfd7s0jYgC/ng4G4F3MItg0RoIqb0/4HBq5NArWkkNxUD4oMPF2FxM1nIxAsFHfooHebZ6pAGIr4jgemkICgbnvwQ1h0BOXbogRx6nloGL8c+n91TCyQMwIBgCVX0c+XlOngGGwcBPUcK9R0QFUePwyWsg/RSocbj3SmouRqHG4d7LxQw6s0w7Ey7t352xg87Yl87EXEw/KU0DMCIYox5NStMMMAzG0aQ0jYgKnialaQ3Uo0lpWkldiukmpWmOixEyOTeYlDY9LuXOpBQvLaW80ICE2yfmXOWYhPV22qG4HV85Iuf2vnK/5L5f9p/tF9taI4xqbhFpAAAAAElFTkSuQmCC"></div>
 <div class="identity"><small>机芯 · 3×3  3线</small><h2>三层机芯</h2><code>grid</code></div>
 <div class="rules">上中下三行同时计分<br>上下行取转轮相邻格</div>
-<div class="tags"><span>计分线</span><span>机台结构</span></div><div class="source">开局三选一，整局固定</div>
+<div class="tags"><span>计分线</span><span>机台结构</span></div><div class="source">初始可选，整局固定</div>
 </article>
 <article data-kind="机芯" data-group="3×1  1线  自动锁轮" data-target="锁定" data-op="机台结构" style="--accent:#ffb06a">
 <div class="icon"><img alt="" width="48" height="48" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACgAAAAoCAMAAAC7IEhfAAAATlBMVEUAAAAUGS7//vT/1Hf+aTZpY4TNNTb/343kwIz/87vix6bL+P4zTHX/0Tv6KUP/flSSFzRoLDl1qsqXPi3FnXSsfGr8iSeXgJZ2IzR1UHaI8sadAAAAAXRSTlMAQObYZgAAAVtJREFUeJzF1NGagiAQBeAGlRDDKFy33v9FlzODCop93e25OskvKqGXy7+H6jk41Sik2WcvSbUnKSXPRiQjVJZcUtOqLoaPH8vmdEPqilBL131pNW2QOmO01qarlBLyUW1MpZSwl9hK+Qbykm+QIlQSWxQahuEGKJIcw/F+H0ebFwRSR8GwZ+i9H73NCuYbeM4ochjnEpgKEMnVE3TpHkfvbVbgHg+RBYzD8gwo9FTsWD5vAoPAOCwQBZAd5A4Wy1OD1XWsb/TKP7OcoNLPFU7mB1vApkIuiZSZ1m02TXF86qTIfG7LLBLwl9NxIdf3wkIIuaSX5n2PnY+ywBDiYwhdYJLpVQHk+ej9jjK/NmQM9jSKwJCWJmwQkm8Fb6lzH2CUDF8vnPEJYs412z0uLoPFR2rOYJAJ5+PnCttkltXjs8SFOhRJCcJVIcsiJ45lmRN3kKdu/6U+d5X8ARSbIrJ2GIpjAAAAAElFTkSuQmCC"></div>
 <div class="identity"><small>机芯 · 3×1  1线  自动锁轮</small><h2>锁轮机芯</h2><code>lock</code></div>
 <div class="rules">中排对子自动保留两列<br>下一转只换其余列</div>
-<div class="tags"><span>锁定</span><span>机台结构</span></div><div class="source">开局三选一，整局固定</div>
+<div class="tags"><span>锁定</span><span>机台结构</span></div><div class="source">初始可选，整局固定</div>
+</article>
+<article data-kind="机芯" data-group="3×3  3线" data-target="计分线" data-op="机台结构" style="--accent:#ff8196">
+<div class="icon"><img alt="" width="48" height="48" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACgAAAAoCAMAAAC7IEhfAAAAQlBMVEUAAAAUGS7/v6giUqX//vQGntL6V3pc7vFEIUV2QGK8ZYPsMlb/gZa3LFn/87v/0Tv6KUP/flT8iSeSFzT+aTZkIEeAqVrmAAAAAXRSTlMAQObYZgAAAZBJREFUeJyVlI2SgyAMhI1iPQ8LFr33f9XLHxCR6bQ701q6nzSmYYfhO8E7WWycRgDnxlbqZG4cp3nCbx+tipPByc0z3XlTdjK3uGVZcP1DYkI+VUfBGTUpCLCuq5DGKSXSikGAXxKTxtFnHideeXRpPxJ99MXJzcE19WJDsoLgt+II+GQUIAQkC4hcCOpkkBvjySikcJvHNTyeFaTKmXReO5g5NBpQSIdMjBGkEM87tCCSjhTphahyHZD6wRjjAF7vL6AVgvvrte8upnbSYpSa5IobHsexH7SldXA/+h1wJ42jg0SgcwwmsM7APJznyQ+buMT9ENA6CsIpXUlEKidgdoYhkbASufJvH443tM7tqXFL6WO6PfW1j3R7JCx1+lj/mS1oCcTRhHRBmQOpCd9lljqgmSs7dQ1o5iqfmTKfBtQ8EK5OOJfMTj0zkge+OTP+mhQ1DzqnEJ3QT4pyZkpShM+SIpBuSXHLKHJCLTLnwbMVO8HEnuZBLx9NUmioAPzdpc4lwzuYoAZ7m/bDl/oHTd8iLTk8L6sAAAAASUVORK5CYII="></div>
+<div class="identity"><small>机芯 · 3×3  3线</small><h2>交叉机芯</h2><code>cross</code></div>
+<div class="rules">中行和两条斜线计分<br>中心格参与全部三线</div>
+<div class="tags"><span>计分线</span><span>机台结构</span></div><div class="source">六岛通关 1 次后永久解锁</div>
+</article>
+<article data-kind="机芯" data-group="3×3  1~3线" data-target="计分线" data-op="机台结构" style="--accent:#64deff">
+<div class="icon"><img alt="" width="48" height="48" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACgAAAAoCAMAAAC7IEhfAAAAQlBMVEUAAAAUGS6i//f//vQq9PspvOjL+P4iUqUGntIXYapc7vH/87v/0Tv6KUP/flSSFzSXPi31tYb8iSdk3v8jisEoNHPMlwHzAAAAAXRSTlMAQObYZgAAAUxJREFUeJyVlIuSgyAMRY0gKMWyRf3/X90ERAzEfdyZmjvJkSKTMAz/EUB+9mo5ysCoSCMTJ0FrGGASBZxDkpKdOKm1QnKajLHGYJXFG6kzqDE/E8Gjmha4voRADFbNWAHDYgVpjwm0TjnnLIvpHDpwRlnbRGFF3BLWTRMF8Fn8HF/PqqT3/nxZdnDjVBaIzp9NUznMSs6npvEZXN/vdU3l3iGCXfPKYAhhDancO49QBXGBs9y5DPqyxzWEc2ety39dwJRTosvgF4Ef2hDmPqLzCBEYESwSXSQQzzFWEiQXYxnTSDZJdldfUPYH3eYLYHvqsdRaFVy2ZlZKzM16gRtJmBnnGpBWlGdGAOWZ6cBx2o3F+g73WIe+gMey7Ptu8QcslmvkWvHIJNYBWMzg7SCJlNScYyb723E5DuBcIiVJF7TIlQuekb9e9n/SN3dqIrDd9B04AAAAAElFTkSuQmCC"></div>
+<div class="identity"><small>机芯 · 3×3  1~3线</small><h2>追潮机芯</h2><code>cascade</code></div>
+<div class="rules">中行对子加算上行<br>中行三同加算上下行</div>
+<div class="tags"><span>计分线</span><span>机台结构</span></div><div class="source">六岛通关 2 次后永久解锁</div>
+</article>
+<article data-kind="机芯" data-group="4×1  4线" data-target="转轮" data-op="机台结构" style="--accent:#ffe064">
+<div class="icon"><img alt="" width="48" height="48" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACgAAAAoCAMAAAC7IEhfAAAAOVBMVEUAAAAUGS7//vT/4GT6KUP/flT/0TuSFzT/87v8iSdkNVArHTyXPi0tgUp8xkn/uY8iUqUGntJc7vGOrQHMAAAAAXRSTlMAQObYZgAAAdVJREFUeJx91AGSgyAMBdAGKBDEXdr7H3bzE0BadZlOB/EZkAQfj1MjtPPw2Tm0W0lDmRN5ExXDcs8LCc9nCCL9pY3UmXMppZCcy5drpSjSe4+JBXUYI4bpC0JmW2FICnPM2ewn1Nk5D8cSUeGn60PEIs0JPM9NcxJINHGl2IL4gPPRUjaR2mhTiFesNJ20DFa2rUuSXinisvc8JqeKjelOJJr2im7uEZJY73WncvSUjlVS7XUwmK63X9gdC0mzDvRWtEaHQ4VYxTi37z8/KoljDCHEiNeho0LgssLdIWsIKOOQ0s9LhRjc9Yc64JgCWpKQCkeFKPwN8tsv4awQbE6WcflpHTAnyJSQ67VCADknzIH84mUSWtT+UiHYnaMOLIEJ8frFuEO637MOZqq/L3THh5yZQX9cLE6g5XokeMl1rxAesDKqZ0ZZHirm6qgKZoGW3m2pEDsMI6CFxBCV7ppKVXJEqE4oi7XDUMy9DilQAi5nwZ7VrDX3gtQvBR6fAfvhGrC93fv9boBeF1TX49qX7QFf0hqgHquvbwrZCzHqoMH11PHpQwUpu6R10BCPs/Rl7PRBU1lV5oZgGezsJj3q4IbZK02pvX+++aSb3/9v1bFVF+oPmVUaUwUazXAAAAAASUVORK5CYII="></div>
+<div class="identity"><small>机芯 · 4×1  4线</small><h2>环轨机芯</h2><code>orbit</code></div>
+<div class="rules">四轮首尾相连算四线<br>每轮起算连续三枚</div>
+<div class="tags"><span>转轮</span><span>机台结构</span></div><div class="source">六岛通关 3 次后永久解锁</div>
 </article>
 <article data-kind="机芯" data-group="3×1  1线" data-target="转轮" data-op="机台结构" style="--accent:#a1cbdc">
 <div class="icon"><img alt="" width="48" height="48" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACgAAAAoCAMAAAC7IEhfAAAAQlBMVEUAAAAUGS76KUOSFzT//vT/0Tui//cpvOhpY4QXYar/343kwIwzTHXL+P7/87vix6b/flSXPi3FnXSsfGqXgJYoNHMbW1Y5AAAAAXRSTlMAQObYZgAAASFJREFUeJzdlMl2wyAMRfNAOBCSELvl/3+1kvDE0OF0mbe6ke4BW4ZcLm8RAPWvPtowxthDBTmAaJoUpmkF7hgiMff1nHO4cmqALsjiaoLYROnXgErERPJE19KvAVY9FfnZON5r3fsaAqy124IBdJPwTrcWAsRcBwBPMYQQPXxsIeic7quo1RDjAFi8Px6b+CxJA/iPCJTXJkoDOETotzOvlzFpACfxKSKPwNg0gE7kJUq/ARE5+9ZStWkAncjV8g4NBLhNnFXkauk3EDCzMB/i9+OZJX+Z4+b9/mX2ywUs8UOOQBpAON1APmbLwuXFD6ARPzV+APksZj33cvI7yLm6/MUEb9ZA7anJt/O5xZWg88TM2bXJvVfMPr33w5/UW+YLh8kbQvh2LRYAAAAASUVORK5CYII="></div>
@@ -1085,7 +1103,7 @@ summary{cursor:pointer;color:var(--sea)}details p{margin:10px 0 0}
 <p>融合只按箭头方向生效。上例中的钻石球不会自动算作红色。后来即使拿到「蓝色 → 绿色」，红七球也不会因此算绿色。</p>
 </details>
 <details><summary>转轮出球与落袋计分</summary>
-<p>每条线独立出球。没有配对时取中间 1 颗，两同或三同就发射配对的 2 或 3 颗球。装备星辰面具后按百搭结果出球。每线能量均分给该线弹珠，余数从第一颗起依次分配。四同让本行能量翻倍，球数不变。</p>
+<p>每条线独立出球。没有配对时取中间 1 颗，两同或三同就发射配对的 2 或 3 颗球。装备星辰面具后按百搭结果出球。每线能量均分给该线弹珠，余数从第一颗起依次分配。只有四轴机芯的四同让本行能量翻倍，球数不变。</p>
 <p>银钉、金钉、弹力鼓分别增加 10%、30%、50%，各次增幅相加。每球的落槽得分为能量 ×（100% + 累计增幅）× 落槽倍率，向下取整。镜面棱镜的额外得分另计。五槽从左到右为 ×1.5、×1、×3、×1、×1.5。红七和钻石会改变对应槽的倍率。</p>
 <p>出球口持续往返，常速时单程 2 秒。停轮即出球，从出球口发射的每颗球都从发出瞬间的位置下落。全部落袋后按 B 查看明细。</p>
 </details>
@@ -1111,6 +1129,8 @@ summary{cursor:pointer;color:var(--sea)}details p{margin:10px 0 0}
 <p>萤火瓶每转最多把 8 枚银钉临时变为金钉。若同时持有点金锤，撞到的临时金钉可保留至本关结束。风向标每转随机决定上半场风向，滑翔翼让首撞银钉的球向左或右滑翔，热气球让每颗球初次进入下半场时有一半机会升空。</p>
 </details>
 <details><summary>计分顺序与装备联动</summary>
+<p><strong>机芯解锁</strong>　初始提供四轴、三层、锁轮。通关六岛 1、2、3 次依次永久解锁交叉、追潮和环轨。弹珠和直计共享进度，同一枚机芯重复通关也计入。</p>
+<p>交叉机芯结算中行和两条斜线，共用中心格。追潮机芯先算中行，凑成对子追加上行，三同则上下两行都算。环轨机芯从每一轮开始向右读三枚，按 123、234、341、412 顺序结算，四同不额外翻倍。</p>
 <p>四轴机芯分别结算第 1 至 3 轮和第 2 至 4 轮。四枚图案能算作同一种时，该行总分翻倍。四同可以用融合，不能用百搭。三层机芯让上中下三行分别计分。锁轮机芯只结算中排。</p>
 <p>每条线独立计算。先判定百搭和基础分，再计算起始装备、图案道具和船坞装备的加分。所有倍率相乘，最后一次向下取整。指定图案和位置可识别额外颜色，组合按百搭后的结果判定。</p>
 <p>36 件船坞装备分为节奏、改装、联动、轮组、机运、协作六组。独奏号适合让一件图案道具独自提供加分或倍率，二重奏则鼓励同组图案道具同时触发。聚光镜只复制单件图案道具的最高加分。魔术帽从本线已触发的图案道具中随机复制一项加分或倍率。共鸣线圈和余热熔炉只数图案道具。珍珠、百宝箱和轮盘筹码也统计弹珠道具。联动齿轮只放大起始装备，船坞装备不会互相重复触发。</p>

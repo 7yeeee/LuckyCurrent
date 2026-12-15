@@ -1,4 +1,5 @@
 local Title = require('src.title')
+local Progress = require('src.progress')
 local Preferences = require('src.preferences')
 local Auto = require('src.auto_voyage')
 local Catalog = require('src.catalog')
@@ -30,11 +31,12 @@ local function rebuildReels()
 end
 
 local function restart()
+    Progress.save(a.progress)
     if a.changeRules then
         a.marble=not a.marble
-        a.game=Run.new(nil,nil,a.marble)
+        a.game=Run.new(nil,nil,a.marble,a.progress.unlocked)
     elseif not a.game or a.switch then
-        a.game=(a.game and a.game.voyage) and Game.new() or Run.new(nil,nil,a.marble)
+        a.game=(a.game and a.game.voyage) and Game.new() or Run.new(nil,nil,a.marble,a.progress.unlocked)
     else
         a.game:reset()
     end
@@ -123,8 +125,9 @@ local function act(id)
         love.event.quit()
     elseif id:match('^startGear[123]$') and a.page=='starter' then
         a.starter,a.page,a.hover=tonumber(id:sub(-1)),'core',nil
-    elseif id:match('^pick[123]$') and a.page=='core' then
+    elseif id:match('^pick[1-6]$') and a.page=='core' then
         if not Auto.start(a.game,a.starter,tonumber(id:sub(-1))) then return end
+        a.progress.fresh=nil
         rebuildReels()
         a.starter,a.hover,a.pressed,a.page=nil,nil,nil,'main'
         a.audio:play('reset')
@@ -257,6 +260,7 @@ local function initialize(args)
         a.storage={read=function(path) return mem[path] end,
             write=function(path,value) mem[path]=value; return true end}
     end
+    a.progress=Progress.load(a.storage)
     a.speed=Preferences.read(a.storage)
     restart()
     title(false)
@@ -283,13 +287,17 @@ function love.load(args)
     end
 end
 
+function love.quit()
+    if a.progress then Progress.save(a.progress) end
+end
+
 function love.keypressed(key,_,repeating)
     if repeating then return end
     if key=="m" then act("sound")
     elseif key=="f11" then Display.fullscreen()
     elseif a.page=='title' then act(Title.key(a,key))
     elseif setupPage[a.page] then
-        local index=key:match('^([123])$') or key:match('^kp([123])$')
+        local index=key:match('^([1-6])$') or key:match('^kp([1-6])$')
         if index then act((a.page=='starter' and 'startGear' or 'pick')..index)
         elseif key=='escape' then act('back') end
     elseif a.page=='options' or a.page=='settings' then
@@ -419,6 +427,7 @@ function love.update(dt)
     end
     -- Process the first spawn in the same update as the last reel stop.
     if a.game.marble then PinUI.update(a,dt,remaining) end
+    if inTurn and a.game.phase=='won' then Progress.complete(a.progress,a.game) end
     a.display=a.display+((a.game.balance or a.game.score)-a.display)*(1-math.exp(-12*dt))
     if inTurn and a.game.voyage and a.game.phase=='ready' and Auto.hold(a.game) then
         a.audio:play('lock')
@@ -453,7 +462,7 @@ local function playfield()
     end
     local win=a.game.lastWin>0 and a.hittime<1.5 and (not a.game.voyage or a.game.result.kind~='miss')
     Cabinet.draw(a.time,pull,a.hover=="lever",win)
-    a.reels:draw(sprites,a.matched,a.time,a.hittime)
+    a.reels:draw(sprites,a.matched,a.time,a.hittime,a.game.result)
     Cabinet.pointers(a.time,win)
     if a.game.voyage then VoyageUI.deck(a,sprites) else UI.deck(a) end
     a.fx:draw(a)
