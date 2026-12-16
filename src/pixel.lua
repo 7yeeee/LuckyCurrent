@@ -104,15 +104,20 @@ function P.fonts()
 end
 
 -- Centred bitmap labels. Reuse the original glyph grid at every size.
-function P.text(t,x,y,c,s,shadow,weight)
+function P.text(t,x,y,c,s,shadow,weight,maxWidth)
     s = s or 1
     local f = P.font
-    local x0 = floor(x-f:getWidth(t)*s/2+0.5)
+    local width = f:getWidth(t)
+    local sx = maxWidth and math.min(s,maxWidth/math.max(1,width)) or s
+    -- A second 1px stroke closes the counters on small Latin letters.
+    if weight and sx<1.9 and tostring(t):find('[A-Za-z]') then weight=false end
+    if P.checkText then P.checkText(t,x,y,width,s,sx) end
+    local x0 = floor(x-width*sx/2+0.5)
     local y0 = floor(y-f:getHeight()*s/2+0.5)
     local function ink(color,dy)
         P.color(color)
-        g.print(t,f,x0,y0+dy,0,s,s)
-        if weight then g.print(t,f,x0+1,y0+dy,0,s,s) end
+        g.print(t,f,x0,y0+dy,0,sx,s)
+        if weight then g.print(t,f,x0+1,y0+dy,0,sx,s) end
     end
     if shadow then ink(shadow,s) end
     ink(c,0)

@@ -1,10 +1,16 @@
 -- Every path is read in play order, so a positional item and a launched
 -- ball both refer to the same cell even across the end of a reel bank.
+local L=require('src.locale')
 local Strips=require('src.strips')
 local Relics=require('src.relics')
 local Fusion=require('src.fusion')
--- Standard is the internal reference layout, never a playable unlock.
-local C={order={'quad','grid','lock','cross','cascade','orbit','standard'},initial=3,playable=6}
+-- The Standard machine runs until the first clear. Only the six
+-- selectable Cores are counted in unlock progress and number shortcuts.
+local C={order={'quad','grid','lock','cross','cascade','orbit','standard'},playable=6,unlockAt={}}
+-- Each complete run unlocks exactly one Core in menu order.
+for wins=1,C.playable do
+    C.unlockAt[C.order[wins]]=wins
+end
 C.info={
     quad={name='四轴机芯',color='61f4ca',target='转轮',
         lines={'加装第 4 轮，左右各算三枚','同一行四枚相同，行分翻倍'}},
@@ -14,14 +20,15 @@ C.info={
         lines={'中排对子自动保留两列','下一转只换其余列'}},
     cross={name='交叉机芯',color='ff8196',target='计分线',
         lines={'中行和两条斜线计分','中心格参与全部三线'}},
-    cascade={name='追潮机芯',color='64deff',target='计分线',
+    cascade={name='连锁机芯',color='64deff',target='计分线',
         lines={'中行对子加算上行','中行三同加算上下行'}},
     orbit={name='环轨机芯',color='ffe064',target='转轮',
         lines={'四轮首尾相连算四线','每轮起算连续三枚'}},
     standard={name='标准三轮',color='a1cbdc',target='转轮',
-        lines={'单行三轮，保留原版关卡','中排三枚组成一条线'}}
+        lines={'单行三轮，首通前固定','中排三枚组成一条线'}}
 }
-for _,info in pairs(C.info) do
+for id,info in pairs(C.info) do
+    info.id=id
     info.kind,info.op='core','machine'
 end
 
@@ -57,17 +64,34 @@ local paths={
 function C.board(core)
     local spec=C.layouts[core]
     local count=core=='cascade' and '1~3' or paths[core] and #paths[core] or 1
+    if L.en() then
+        local suffix=spec.lock and 'Auto-lock' or count..(count==1 and ' line' or ' lines')
+        return spec.cols..'×'..spec.rows..'  '..suffix
+    end
     return spec.cols..'×'..spec.rows..'  '..count..'线'..(spec.lock and '  自动锁轮' or '')
 end
 
-local function readLine(p,spec,symbols,strips,stops)
-    local trio={}
-    for i,cell in ipairs(p.cells) do
-        local col=cell.col
+-- Snapshot every full stop, including cells outside active paylines. Index
+-- the strip by its actual stop so two copies of a symbol can have different
+-- neighbours. Line evaluation and marble release share this same window.
+local function window(spec,symbols,strips,stops)
+    local rows={}
+    for row=1,spec.rows do rows[row]={} end
+    for col=1,spec.cols do
         local strip=strips and strips[col] or Strips[col]
         local stop=stops and stops[col] or Strips.index(col,symbols[col])
-        local offset=spec.rows==3 and 2-cell.row or 0
-        trio[i]=strip[(stop-1+offset)%#strip+1]
+        for row=1,spec.rows do
+            local offset=spec.rows==3 and 2-row or 0
+            rows[row][col]=strip[(stop-1+offset)%#strip+1]
+        end
+    end
+    return rows
+end
+
+local function readLine(p,rows)
+    local trio={}
+    for i,cell in ipairs(p.cells) do
+        trio[i]=rows[cell.row][cell.col]
     end
     return trio
 end
@@ -82,6 +106,7 @@ function C.evaluate(core,symbols,plan,spin,used,remaining,strips,stops)
         return line
     end
     local total={lines={},active={},kind='miss',score=0,mask={},rowScores={},doubled={}}
+    total.window=window(spec,symbols,strips,stops)
     for row=1,spec.rows do
         total.rowScores[row]=0
         local hits={}
@@ -92,15 +117,15 @@ function C.evaluate(core,symbols,plan,spin,used,remaining,strips,stops)
     if core=='cascade' then
         -- Probe only the centre. The pure resolver includes wildcards and
         -- fusion. Real equipment rolls must use the final active line count.
-        local trio=readLine(middle,spec,symbols,strips,stops)
+        local trio=total.window[2]
         count=cascadeCount[Relics.evaluate(trio,plan,spin,used,remaining).kind]
     end
     for index=1,count do
         local p=routes[index]
-        local trio=readLine(p,spec,symbols,strips,stops)
+        local trio=readLine(p,total.window)
         local line=Relics.evaluate(trio,plan,spin,used,remaining,index,count)
         line.label,line.row,line.symbols=p.label,p.row,trio
-        if core~='quad' and core~='grid' then line.cells=p.cells end
+        line.cells=p.cells
         total.lines[index]=line
         if line.kind=='triple' or total.kind=='miss' then total.kind=line.kind end
         for id in pairs(line.active) do total.active[id]=true end

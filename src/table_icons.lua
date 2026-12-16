@@ -52,84 +52,99 @@ function paint.windchime()
 end
 
 function paint.paddle()
-    -- Opposing blades and a pair of foaming wakes.
+    -- A center ball, two hinged deflectors and outward arrows.
     for _,flip in ipairs({false,true}) do
-        local function blade(c,...)
+        local function face(c,...)
             local v={...}
             if flip then for i=1,#v,2 do v[i]=24-v[i] end end
             q(c,unpack(v))
         end
-        blade(ink,0,17,7,10,10,9,17,2,17,1,20,0,24,4,21,7,20,6,13,13,12,16,6,23)
-        blade(wood,2,17,8,11,10,10,19,1,22,4,12,13,11,16,6,21)
-        blade(gold,2,17,9,10,10,10,19,1,21,3,11,13,6,20)
-        blade(pine,2,17,8,11,12,14,6,21)
-        blade(teal,2,17,8,11,10,13,4,19)
-        blade(ice,2,17,8,11,9,12,3,18)
-        blade(cream,18,2,19,1,22,4,21,5)
+        face(ink,0,17,8,10,12,10,12,16,6,23,2,23,0,21)
+        face(pine,1,17,9,11,11,11,11,15,5,22,2,22,1,21)
+        face(teal,1,17,9,11,11,11,11,13,4,21,1,20)
+        face(ice,1,17,9,11,11,11,2,19)
+        face(ink,0,6,5,1,5,4,8,4,8,9,5,9,5,12,0,7)
+        local edge=flip and 23 or 0
+        local step=flip and -1 or 1
+        for i=0,3 do
+            r(gold,edge+step*i,6-i,1,1+i*2)
+            r(cream,edge+step*i,6-i,1,1)
+        end
+        r(gold,flip and 17 or 4,6,3,2)
+        local x=flip and 19 or 4
+        d(ink,x,19,3)
+        d(wood,x,19,2)
+        d(gold,x,19,1)
+        r(white,x-1,18,2,1)
     end
-    for _,x in ipairs({0,12}) do
-        r(navy,x,21,12,3)
-        r(aqua,x+1,20,10,2)
-        r(ice,x+3,19,6,2)
-    end
-    s(white,12,5,2)
+    b(ink,7,0,10,10,3)
+    b(navy,8,1,8,8,2)
+    b(aqua,8,1,7,7,2)
+    r(white,10,2,3,2)
+    s(cream,12,19,2)
 end
 
 function paint.sluice()
-    -- Iron gate with a red handwheel. The two streams pass at the sides.
+    -- Three scoring gates. The outer two go up, the center goes down.
     b(ink,1,5,22,7,2)
     r(navy,2,7,20,3)
     r(ice,3,6,18,1)
-    b(ink,6,8,12,11,2)
-    r(navy,7,10,10,7)
-    for x=8,16,4 do r(blue,x,10,2,6) end
-    for _,x in ipairs({2,18}) do
-        b(ink,x,8,5,13,1)
-        r(blue,x+1,9,3,9)
+    for _,x in ipairs({1,19}) do
+        b(ink,x,8,4,15,1)
+        r(blue,x+1,9,2,12)
         r(ice,x+1,9,1,9)
+        r(aqua,x+1,20,2,1)
     end
     d(ink,12,6,6)
     d(wine,12,6,5)
     d(red,12,5,4)
-    d(ink,12,6,3)
-    r(coral,8,5,9,2)
-    r(red,11,2,2,9)
-    d(gold,12,6,1)
-    r(white,9,2,3,1)
-    r(ink,0,19,24,5)
-    r(blue,1,19,22,4)
-    for _,x in ipairs({1,14}) do
-        q(aqua,x,21,x+1,17,x+5,15,x+8,16,x+9,21)
-        r(ice,x+3,16,4,2)
-        r(white,x+2,17,2,2)
+    r(coral,9,2,5,1)
+    for i=-2,2 do
+        r(cream,12+i,6+i,1,1)
+        r(cream,12+i,6-i,1,1)
     end
-    r(ice,8,21,7,1)
+    s(white,8,3,1)
+    b(ink,0,11,24,10,2)
+    b(navy,1,12,22,8,1)
+    for _,x in ipairs({5,12,19}) do
+        b(ink,x-3,13,6,6,1)
+        if x==12 then
+            r(coral,x-2,15,4,2)
+        else
+            r(aqua,x-2,15,4,2)
+            r(aqua,x-1,14,2,4)
+            r(white,x-1,15,2,1)
+        end
+    end
 end
 
 function paint.mooring()
-    -- Twisted coral rope around a brass-capped mooring bollard.
-    b(ink,2,16,20,7,2)
-    b(navy,3,17,18,5,1)
-    r(blue,5,17,14,3)
-    r(ink,6,5,12,14)
-    r(navy,7,5,10,13)
-    r(ice,8,6,2,12)
-    b(ink,3,2,18,8,3)
-    b(wood,4,3,16,6,2)
-    b(gold,4,3,16,4,2)
-    r(cream,6,3,10,2)
-    for _,y in ipairs({9,13}) do
-        b(ink,3,y,18,6,2)
-        b(wine,4,y+1,16,4,1)
-        r(red,5,y+1,14,2)
-        for x=5,17,4 do
-            q(coral,x,y+4,x+1,y+1,x+3,y+1,x+2,y+4)
+    -- Linked red and gold clips with a bright steel joining pin.
+    local function link(flip,shade,body,light)
+        local function face(c,...)
+            local v={...}
+            if flip then for i=1,#v do v[i]=24-v[i] end end
+            q(c,unpack(v))
         end
+        face(ink,0,15,7,8,11,8,16,13,16,17,9,24,5,24,0,19)
+        face(shade,1,15,7,9,11,9,15,13,15,17,9,23,5,23,1,19)
+        face(body,1,15,7,9,11,9,15,13,15,16,9,22,5,22,1,18)
+        face(light,1,15,7,9,10,9,2,17)
+        face(ink,4,16,9,11,13,15,8,20,6,20,4,18)
     end
-    q(ink,12,18,16,15,24,19,24,24,21,24)
-    q(red,14,18,16,16,23,20,23,23)
-    r(coral,18,18,2,3)
-    s(white,6,4,2)
+    link(true,wood,gold,cream)
+    link(false,wine,red,coral)
+    q(ink,5,16, 15,6, 18,6, 18,9, 8,19, 5,19)
+    q(blue,6,16, 15,7, 17,7, 17,9, 8,18, 6,18)
+    q(ice,6,16, 15,7, 17,7, 6,18)
+    q(wood,9,10,11,9,15,13,14,15)
+    q(orange,9,10,11,9,15,13,14,14)
+    q(gold,9,10,10,9,14,13,13,14)
+    r(white,14,8,2,1)
+    r(white,14,2,4,1)
+    r(white,2,15,2,2)
+    s(cream,5,5,2)
+    s(white,19,18,2)
 end
 
 function paint.net()

@@ -9,14 +9,14 @@ local targets={
 }
 
 local marbleGoals={
-    quad={580,1150,2200,3800,6800,11200},
-    grid={865,1850,3350,5850,10750,17500},
-    lock={325,600,1100,1900,3400,5300}
+    quad={1650,3400,6500,11400,20500,34000},
+    grid={3200,7000,13100,23500,45000,75000},
+    lock={1200,2300,4300,7600,14000,22500}
 }
 
 for _,marble in ipairs({false,true}) do
     for core,goals in pairs(targets) do
-        local u=Run.new(first,first,marble)
+        local u=Run.new(first,first,marble,3)
         assert(not u:setCore('unknown'))
         assert(u:setCore(core) and u:choose(1))
         local layout=Cores.layouts[core]

@@ -25,46 +25,41 @@ for id=1,6 do
     assert(d.landed==1 and d.total==rec.points)
 end
 assert(M.multiplier(4,5)==2.5 and M.multiplier(4,3)==3 and M.multiplier(6,1)==1.5)
-local split=M.make({kind='triple',match=2,score=47},{2,2,2})
-assert(split[1].charge==16 and split[2].charge==16 and split[3].charge==15)
+local triple=M.make({kind='triple',match=2,score=47,mask={true,true,true}},{2,2,2})
+assert(#triple==5 and M.energy(triple)==235)
+for _,b in ipairs(triple) do assert(b.charge==47) end
 
 local function start(core)
-    local u=Run.new(first,first,true)
+    local u=Run.new(first,first,true,3)
     assert(u:setCore(core) and u:choose(1) and u.phase=='ready')
     u.target=1e8
     return u
 end
 
-local count={miss=1,pair=2,triple=3}
+local extra={miss=0,pair=1,triple=2}
 local function checkBatch(u)
-    assert(u.phase=='drop' and #u.batch>=1 and #u.batch<=9)
-    local want={0,0,0,0,0,0}
-    for _,line in ipairs(u.result.lines or {u.result}) do
-        local row=line.symbols or u.symbols
-        if not line.fusionHit then
-            local id=line.match or row[2]
-            want[id]=want[id]+count[line.kind]
-        else
-            local emitted=0
-            for i,id in ipairs(row) do
-                if line.mask[i] then
-                    local source=u.fusion[id]==line.match and id or line.match
-                    want[source]=want[source]+1
-                    emitted=emitted+1
-                end
-            end
-            assert(emitted==count[line.kind])
+    assert(u.phase=='drop')
+    local width,height=u.layout.cols,u.layout.rows
+    local n=width*height
+    for y=1,height do
+        for x=1,width do
+            local strip,stop=u.strips[x],u.stops[x]
+            local index=(stop-1+(height==3 and 2-y or 0))%#strip+1
+            local ball=u.batch[(y-1)*width+x]
+            assert(not ball.bonus and ball.col==x and ball.row==y and ball.symbol==strip[index])
+            assert(ball.alias==u.fusion[ball.symbol])
         end
     end
-    local energy=0
-    for _,ball in ipairs(u.batch) do
-        assert(ball.charge>0 and ball.charge%1==0)
-        assert(want[ball.symbol] and want[ball.symbol]>0,'unexpected ball symbol')
-        want[ball.symbol]=want[ball.symbol]-1
-        energy=energy+ball.charge
+    for i,line in ipairs(u.result.lines or {u.result}) do
+        local charge=line.score*(u.result.doubled and u.result.doubled[line.row] and 2 or 1)
+        for j=1,extra[line.kind] do
+            n=n+1
+            local b=u.batch[n]
+            assert(b.bonus and b.line==i and b.charge==charge)
+            assert(b.symbol==line.match or b.alias==line.match)
+        end
     end
-    for _,n in ipairs(want) do assert(n==0,'missing ball') end
-    assert(energy==u.result.score and not u:spin())
+    assert(n==#u.batch and not u:spin())
 end
 
 local function spin(u,draws,time,seed)
@@ -109,24 +104,24 @@ end
 local function replay()
     local u=start('standard')
     spin(u,{5,2,3},0,332)
-    assert(#u.batch==1 and u.batch[1].symbol==2 and u.result.score==4)
+    assert(#u.batch==3 and u.batch[2].symbol==2 and M.energy(u.batch)==12)
     drop(u,0,332,'ready')
     assert(u:edit(2,4,'add',5))
     spin(u,{5,5,3},0,88665)
-    assert(#u.batch==2 and u.batch[1].symbol==5 and u.result.score==20)
+    assert(#u.batch==4 and u.batch[4].symbol==5 and M.energy(u.batch)==80)
     return drop(u,0,88665,'reward')
 end
 local sum,frames=replay()
 local sameSum,sameFrames=replay()
 assert(sum==sameSum and frames==sameFrames)
 
--- A physical four doubles energy, not the six balls in the two triples.
+-- Four originals and two rewards per triple. All receive double energy.
 local quad=start('quad')
 spin(quad,{6,6,6,6},3,123)
-assert(quad.result.score==328 and #quad.batch==6)
+assert(quad.result.score==328 and #quad.batch==8 and M.energy(quad.batch)==8*164)
 drop(quad,3,123,'ready')
 
--- Get the wild mask via an actual reward. Wilds produce matched symbols.
+-- Get the wild mask via an actual reward. Only the rewards adopt the wild match.
 local wild=start('standard')
 wild.target=1
 spin(wild,{6,6,6},1,321)
@@ -135,8 +130,8 @@ assert(wild.offers[2]=='mask' and wild:pick(2))
 assert(wild.phase=='fusion' and wild:pick(3))
 wild.target=1e8
 spin(wild,{5,6,6},0,567)
-assert(#wild.batch==3)
-for _,b in ipairs(wild.batch) do assert(b.symbol==6) end
+assert(#wild.batch==5 and wild.batch[1].symbol==5)
+for i=2,5 do assert(wild.batch[i].symbol==6) end
 drop(wild,0,567,'ready')
 
 -- Locked columns cannot be edited even between turns.

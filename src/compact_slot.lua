@@ -120,83 +120,52 @@ local function centre(bank,column)
     return left+(column-1)*(bank.width+4)+bank.width/2
 end
 
-local function source(u,line,j,origin)
-    local column,count,id=Marbles.source(line,u.symbols,u.core,j)
-    if origin then column=origin+(u.core=='quad' and j-1 or 0) end
-    -- A launch stores its local position in the scoring trio. For crossed
-    -- or wrapping windows both physical coordinates can differ from it.
-    local cell=line.cells and line.cells[column]
-    local bank=banks[u.core] or banks.standard
-    local x=centre(bank,cell and cell.col or column)
-    local y=bank==banks.grid and 50+((cell and cell.row or j)-2)*bank.pitch or 50
-    return x,y,count,id
+-- One badge per winning line. The reels themselves already show the base
+-- balls, so only the extra colours and counts need to be painted here.
+local function bonusBadge(bank,core,line,index,first,second)
+    local x,y=centre(bank,first.col),78
+    local border='ffca42'
+    if bank==banks.grid then
+        -- Even the two diagonals have distinct endpoints on the right.
+        x,y=455,50+(line.cells[3].row-2)*bank.pitch
+        if core=='cross' or core=='cascade' then border=Guides.colors[line.cells[1].row] end
+    elseif core=='orbit' then
+        x=centre(bank,line.cells[1].col)
+    elseif core=='quad' then
+        x=centre(bank,index+1)
+    end
+    local two=second and second.symbol~=first.symbol
+    local half=two and 18 or 15
+    b(border,x-half-1,y-9,2*half+2,18,4)
+    b(ink,x-half,y-8,2*half,16,4)
+    P.blit(Orbs.small(first),x-half+7,y)
+    if two then P.blit(Orbs.small(second),x-half+15,y) end
+    P.text(second and '+2' or '+1',x+half-9,y,'ffdf61',1,nil,true)
 end
 
 function Slot.feed(a)
     local u,v=a.game,a.pin
     if u.spinning or not u.result or not u.batch then return end
-    local lines=u.result.lines or {u.result}
-    local grid=banks[u.core]==banks.grid
-    local misses={}
-    for j,line in ipairs(lines) do
-        local x,y,base,id=source(u,line,j)
-        local col=Marbles.types[id].color
-        -- A matched line may now release several physical colours. Read the
-        -- snapshot, including copies and children, even after a mid-stage pick.
-        local count,heads,seen=0,{},{}
+    local bank=banks[u.core] or banks.standard
+    for j,line in ipairs(u.result.lines or {u.result}) do
+        local first,second
         for _,ball in ipairs(u.batch) do
-            if ball.line==j then
-                count=count+1
-                if not seen[ball.symbol] then
-                    heads[#heads+1]=Orbs.small(ball)
-                    seen[ball.symbol]=true
-                end
+            if ball.line==j and ball.bonus then
+                if first then second=ball break end
+                first=ball
             end
         end
-        local compact=grid and #heads>1
-        local rightRail=u.core=='cross' or u.core=='cascade'
-        local spacing=compact and (rightRail and 5 or 7) or 10
-        local half=15+math.ceil((#heads-1)*spacing/2)
-        local bx=x+47-half
-        local by=grid and y or y+27
-        local border
-        if u.core=='quad' then
-            -- Both windows can borrow the same physical column or cross.
-            -- Keep their summaries on opposite sides of the centre seam.
-            bx=j==1 and math.min(317-half,x-half-3) or math.max(323+half,x+half+3)
-            bx=math.max(left+half+2,math.min(left+306-half,bx))
-        elseif u.core=='orbit' then
-            -- One summary below the starting reel of each circular window.
-            bx,by=centre(banks.orbit,line.cells[1].col),80
-        elseif rightRail then
-            -- Diagonals can all source the same centre ball. Give each
-            -- line a reserved summary at its physical right endpoint.
-            bx,by,half=455,50+(line.cells[3].row-2)*26,17
-            border=Guides.colors[line.cells[1].row]
-        end
-        local key=x+640*y
-        if line.kind=='miss' and not misses[key] then
-            misses[key]=true
-            local radius=grid and 11 or u.core=='orbit' and 20 or 26
-            b(col,x-radius-2,y-radius-1,radius*2+4,radius*2+2,5,.18)
-            P.spark('ffffff',x+radius-4,y-radius+3,3)
-        end
-        if count>base then border='ffdf61' end
-        if border then b(border,bx-half-1,by-9,half*2+2,18,4) end
-        b(ink,bx-half,by-8,half*2,16,4)
-        local offset=rightRail and (compact and 6 or 9) or 8
-        for i,face in ipairs(heads) do
-            P.blit(face,bx-half+offset+spacing*(i-1),by,compact and 9/11 or 1)
-        end
-        P.text('×'..count,bx+half-9,by,#heads>1 and cream or col,1,nil,true)
+        if first then bonusBadge(bank,u.core,line,j,first,second) end
     end
 
-    -- Flash a short dotted trail to the actual release point without
-    -- delaying the first physics step or stopping the travelling outlet.
+    -- Follow the physical stop, even for off-line cells, crossed lines
+    -- and a bonus or copy released after its original has already left.
     local link=v.link
     if not link or u.phase~='drop' then return end
-    local x,y=source(u,lines[link.line],link.line,link.column)
-    local c=Marbles.types[link.id].color
+    local ball=link.data
+    local x=centre(bank,ball.col)
+    local y=bank==banks.grid and 50+(ball.row-2)*bank.pitch or 50
+    local c=Marbles.types[ball.symbol].color
     local fraction=1-link.life/.20
     local dx=link.x-x
     for k=0,15 do

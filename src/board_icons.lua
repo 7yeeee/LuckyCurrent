@@ -105,7 +105,7 @@ function draw.gild()
 end
 
 function draw.tide()
-    -- Four inward-facing fins around a suspended blue pearl.
+    -- Four arrows pull a blue pinball into the center of the field.
     d(ink,12,12,10)
     d('294e96',12,12,9)
     d('4287d9',12,11,8)
@@ -163,7 +163,7 @@ function draw.arc()
 end
 
 function draw.relay()
-    -- Red channel buoy with a flashing beacon and white-capped wake.
+    -- A glass signal dome feeds the two lamps on the neighboring lanes.
     for _,side in ipairs({-1,1}) do
         for i=0,1 do
             local x=12+side*(6+3*i)
@@ -177,26 +177,26 @@ function draw.relay()
     b(gold,10,2,5,6,2)
     r(cream,10,4,4,3)
     r(white,11,3,2,3)
-    b(ink,7,8,11,4,1)
-    r(steel,8,9,9,2)
-    r(sky,9,9,6,1)
-    q(ink,8,10, 17,10, 21,19, 4,19)
-    q('d02a38',9,11, 16,11, 20,19, 5,19)
-    q('ff613e',9,11, 14,11, 15,19, 6,19)
-    q(sky,8,13, 17,13, 18,16, 7,16)
-    q(white,8,13, 14,13, 15,16, 7,16)
-    r('ffb984',10,11,2,2)
-    b(ink,2,16,21,6,2)
-    b('a32847',3,17,19,4,1)
-    r('ff5534',4,17,16,2)
-    r('ff9274',5,17,10,1)
-    r(cream,6,17,4,1)
-    for x=0,23 do
-        local y=({19,19,20,20,21,21,20,20})[x%8+1]
-        r(ink,x,y,1,3)
-        r('37bfe6',x,y,1,2)
-        if x%8<4 then r(ice,x,y,1,1) end
+    b(ink,5,8,15,5,2)
+    r(steel,6,9,13,3)
+    r(sky,7,9,10,1)
+    b(ink,0,11,24,12,3)
+    b('a32847',1,12,22,10,2)
+    b('ff5534',1,12,22,8,2)
+    r('ff9274',3,12,17,1)
+    r(cream,4,12,5,1)
+    b(ink,2,13,20,7,2)
+    for _,x in ipairs({5,18}) do
+        d('fc5738',x,16,2)
+        d(gold,x,16,1)
+        r(white,x-1,15,2,1)
     end
+    q('ff9274',8,16,11,13,11,19)
+    q('ff9274',16,16,13,13,13,19)
+    r(cream,9,16,2,1)
+    r(cream,13,16,2,1)
+    r(steel,4,21,16,1)
+    r(sky,6,21,7,1)
 end
 
 local M={}

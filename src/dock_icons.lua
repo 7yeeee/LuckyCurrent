@@ -83,38 +83,28 @@ function draw.coil()
 end
 
 function draw.chart()
-    -- Rolled parchment ends flanking a map of the islands.
-    b(ink,1,3,22,18,3)
-    r('198783',3,5,18,14)
-    r('57d8bd',3,5,17,12)
-    r('99f1c0',5,5,13,2)
-    q('238761',4,7, 9,6, 11,9, 8,13, 4,12)
-    q(cream,4,7, 9,6, 10,8, 8,11, 4,10)
-    q('267562',10,18, 11,14, 16,12, 20,14, 20,18)
-    q('ffe289',10,17, 12,14, 17,12, 20,14, 20,17)
-    for _,x in ipairs({2,18}) do
-        b(ink,x-1,2,6,20,2)
-        b(copper,x,3,4,18,1)
-        r(amber,x,4,3,15)
-        r(cream,x,4,2,13)
-        r(white,x,5,1,5)
-        r(gold,x,18,3,2)
-        r(copper,x+1,19,2,1)
-    end
-    r(steel,6,14,2,1)
-    r(steel,9,13,1,2)
-    r(steel,10,11,2,1)
-    for i=0,5 do
-        r(wine,11+i,8+i,2,2)
-        r(wine,16-i,8+i,2,2)
-    end
-    for i=0,5 do
-        r(red,11+i,7+i,2,2)
-        r(red,16-i,7+i,2,2)
-    end
-    r('ffc28f',12,7,1,1)
-    r(ink,8,9,1,1)
-    r(ink,9,8,1,3)
+    -- A gridded blueprint, with a folded corner and registration marks.
+    q(ink,2,1, 17,1, 23,7, 23,22, 2,22)
+    q('19518e',3,2, 16,2, 22,8, 22,21, 3,21)
+    q('197ecb',3,2, 16,2, 21,8, 21,19, 3,19)
+    for x=5,17,4 do r('52bff4',x,4,1,15) end
+    for y=5,17,4 do r('52bff4',4,y,16,1) end
+    r(ice,3,2,13,1)
+    r(ice,3,3,1,8)
+    q(ink,15,2, 22,9, 15,9)
+    q(sky,16,2, 22,8, 16,8)
+    q(ice,16,2, 21,7, 16,7)
+    r(white,16,4,1,3)
+    -- White keyline lifts the red seven off the drawing grid.
+    q(ice,5,5, 16,5, 16,10, 12,16, 12,19, 6,19, 6,15, 9,11, 5,11)
+    q(wine,6,6, 15,6, 15,10, 11,16, 11,18, 7,18, 7,15, 11,10, 6,10)
+    q(red,6,6, 15,6, 15,9, 10,16, 10,17, 7,17, 8,14, 12,9, 6,9)
+    r(coral,6,6,8,1)
+    r('ffb78b',7,6,3,1)
+    r(ice,14,17,6,1)
+    r(ice,19,13,1,5)
+    r(white,17,15,3,1)
+    s(white,4,4,1)
 end
 
 function draw.forge()

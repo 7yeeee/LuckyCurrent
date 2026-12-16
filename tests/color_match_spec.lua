@@ -46,13 +46,17 @@ for from=1,6 do
                         assert(res.mask[pos]==hit)
                     end
                     local balls=Marbles.make(res,row,plan.board,map)
-                    local count,source=Marbles.line(res,row)
-                    local represented=false
-                    for _,ball in ipairs(balls) do
-                        assert(not match or ball.symbol==match or ball.alias==match)
-                        if ball.symbol==source then represented=true end
+                    local count=best==4 and 3 or best==14 and 4 or 5
+                    for i,ball in ipairs(balls) do
+                        assert(ball.charge==res.score and ball.alias==map[ball.symbol])
+                        if i<=3 then
+                            assert(not ball.bonus and ball.symbol==row[i] and ball.col==i)
+                        else
+                            assert(ball.bonus and res.mask[ball.col])
+                            assert(ball.symbol==match or ball.alias==match)
+                        end
                     end
-                    assert(#balls==count and represented and Marbles.energy(balls)==res.score)
+                    assert(#balls==count and Marbles.energy(balls)==count*res.score)
                 end
             end
         end

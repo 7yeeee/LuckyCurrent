@@ -40,6 +40,16 @@ local function check(core,plan,strips,stops)
     local scores,hits,sum,cannons={},{},0,0
     for i=1,spec.rows do scores[i],hits[i]=0,{} end
     local batch=M.make(result,mid,plan.board,plan.fusion)
+    local base=spec.cols*spec.rows
+    local expected,charges,owners=base,{},{}
+    local visible=spec.rows==3 and {up,mid,down} or {mid}
+    for y,row in ipairs(visible) do
+        for x,symbol in ipairs(row) do
+            local b=batch[(y-1)*spec.cols+x]
+            assert(b.col==x and b.row==y and b.symbol==symbol and not b.bonus)
+            assert(b.alias==plan.fusion[symbol])
+        end
+    end
     for i,trio in ipairs(rows) do
         local line=result.lines[i]
         local want=R.evaluate(trio,plan,1,2,0,i,#rows)
@@ -57,22 +67,27 @@ local function check(core,plan,strips,stops)
         end
         scores[row]=scores[row]+want.score
         sum=sum+want.score
-        local source,count,id=M.source(line,mid,core,i)
-        local seen,n,energy=false,0,0
-        for _,ball in ipairs(batch) do
-            if ball.line==i then
-                assert(line.cells[ball.column])
-                local physical=trio[ball.column]
-                assert(ball.symbol==physical or (line.wild and ball.symbol==line.match))
-                assert(ball.alias==plan.fusion[ball.symbol])
-                if line.match then assert(want.mask[ball.column]) else assert(ball.column==2) end
-                if ball.symbol==id and ball.column==source then seen=true end
-                n,energy=n+1,energy+ball.charge
+        local remaining=want.kind=='triple' and 2 or want.kind=='pair' and 1 or 0
+        for k,cell in ipairs(line.cells) do
+            local index=(cell.row-1)*spec.cols+cell.col
+            if not charges[index] or want.score>charges[index] then
+                charges[index],owners[index]=want.score,i
+            end
+            if remaining>0 and want.mask[k] then
+                expected=expected+1
+                local b=batch[expected]
+                assert(b.bonus and b.line==i and b.charge==want.score)
+                assert(b.row==cell.row and b.col==cell.col)
+                assert(b.symbol==want.match or b.alias==want.match)
+                remaining=remaining-1
             end
         end
-        assert(seen and n==count and energy==line.score)
+        assert(remaining==0)
     end
-    assert(cannons==1 and sum==result.score and sum==M.energy(batch))
+    for j=1,base do
+        assert(batch[j].charge==(charges[j] or 4) and batch[j].line==(owners[j] or 0))
+    end
+    assert(#batch==expected and cannons==1 and sum==result.score)
     equal(result.rowScores,scores)
     for y=1,spec.rows do
         local mask=spec.rows==3 and result.mask[y] or result.mask
@@ -86,7 +101,7 @@ local plan=R.build('dicecup',{'mask','flag','buoy','ticket','chain','ring'},{'ca
 local edited={{2,2,5,4},{3,4,5},{6,6,1,3,4},{5,1,4,4,5,3,1}}
 local n=0
 for offset,core in ipairs({'cross','cascade','orbit'}) do
-    assert(C.order[C.initial+offset]==core and C.playable==6)
+    assert(C.order[3+offset]==core and C.playable==6)
     local width=C.layouts[core].cols
     for k=0,6^width-1 do
         local stops={}
@@ -115,7 +130,7 @@ assert(#C.evaluate('cascade',{6,4,3},R.build(nil,{},nil,map),1).lines==2)
 local four=C.evaluate('orbit',{6,6,6,6},base,1)
 assert(four.score==4*R.triples[6] and not next(four.doubled))
 
--- Use the real release and landing path at the largest new batch size.
+-- A full orbit awards four original balls, four double bonuses and a copy.
 local u=Run.new(first,first,true,C.playable)
 assert(u:setCore('orbit') and u:choose(1))
 u.items={'split','fork'}
@@ -124,4 +139,18 @@ u.rng=function() return 6 end
 assert(u:spin() and u:finish(0,347) and #u.batch==13)
 assert(u:updateDrop(40) and #u.batch==15 and u.drop.landed==15)
 assert(u.lastWin==u.drop.total and u.score==u.lastWin)
+-- The maximum table needs room for all nine cells, three doubles, a
+-- first-ball copy and two children, including their individual landings.
+local grid=Run.new(first,first,true,C.playable)
+assert(grid:setCore('grid') and grid:choose(1))
+grid.items={'split','fork'}
+grid:enter(1)
+for i=1,3 do
+    grid.strips[i]={1,1,1}
+    grid.modified[i]=true
+end
+assert(grid:spin() and grid:finish(0,347) and #grid.batch==16)
+assert(grid:updateDrop(40) and #grid.batch==18 and grid.drop.landed==18)
+assert(grid.batch[2].copy and grid.batch[17].child and grid.batch[18].child)
+assert(grid.lastWin==grid.drop.total and grid.score==grid.lastWin)
 print('OK: '..n..' cross/cascade/orbit outcomes, physical masks, fusion, wildcard, labels, ball sources and charges')

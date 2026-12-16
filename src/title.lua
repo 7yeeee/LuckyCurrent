@@ -1,4 +1,5 @@
 local P=require('src.pixel')
+local L=require('src.locale')
 local UI=require('src.ui')
 local Arcade=require('src.arcade')
 local r,b,q,s,t=P.rect,P.box,P.poly,P.spark,P.text
@@ -30,20 +31,24 @@ function Title.draw(a)
         btn.page='title'
         local x,y=UI.face(a,btn,({'red','blue','slate'})[i])
         if i==1 then
-            local label=a.resume and {'继','续','游','戏'} or {'开','始','游','戏'}
-            for j,glyph in ipairs(label) do t(glyph,x+(j-2.5)*27,y,white,2,'9b2636',true) end
+            if L.en() then
+                t(a.resume and 'CONTINUE' or 'START',x,y,white,2,'9b2636',true,106)
+            else
+                local label=a.resume and {'继','续','游','戏'} or {'开','始','游','戏'}
+                for j,glyph in ipairs(label) do t(glyph,x+(j-2.5)*27,y,white,2,'9b2636',true) end
+            end
             q('9b2636',x-73,y-7,x-60,y+2,x-73,y+11)
             q(gold,x-73,y-10,x-60,y-1,x-73,y+8)
             s(gold,x+68,y,4)
         elseif i==2 then
             UI.gear(x-32,y)
-            t('游戏设置',x+9,y,white,1,ink)
+            t(L('设置 / EN','Settings'),x+9,y,white,1,ink)
         else
             b('b6ccdf',x-35,y-7,10,15,1)
             r('294057',x-33,y-5,8,11)
             r('b6ccdf',x-31,y-1,9,3)
             q('b6ccdf',x-25,y-5,x-20,y,x-25,y+6)
-            t('退出游戏',x+10,y,'dfedfc',1,ink)
+            t(L('退出游戏','Quit'),x+10,y,'dfedfc',1,ink)
         end
         if focused and i==1 then
             local offset=btn.w/2+6+floor(.5+sin(a.time*5))

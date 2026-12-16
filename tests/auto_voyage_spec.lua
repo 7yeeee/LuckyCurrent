@@ -75,7 +75,7 @@ end
 local function unexpected() error('invalid choice consumed RNG') end
 local invalid={0,4,-1,1.5,'2',false,{}}
 do
-    local u=Run.new(unexpected,unexpected,true)
+    local u=Run.new(unexpected,unexpected,true,3)
     assert(Auto.start(u)==false and not Auto.start(u,1) and not Auto.start(u,nil,1))
     for _,index in ipairs(invalid) do
         assert(Auto.start(u,index,1)==false and Auto.start(u,1,index)==false)
@@ -122,7 +122,7 @@ end
 
 for _,marble in ipairs({false,true}) do
     for trial=1,48 do
-        local u=Run.new(random(733*trial+1),random(7919*trial+13),marble)
+        local u=Run.new(random(733*trial+1),random(7919*trial+13),marble,3)
         local expected=traceEdits(u)
         local first=(trial-1)%#R.gear+1
         assert(u:dealStarters(function(n) return n==#R.gear and first or 1 end))
@@ -222,7 +222,7 @@ assert(seen.op.add and seen.op.remove)
 -- locks, and an ordinary core cannot hold a pair.
 local function fixed(core,row)
     local n=0
-    local u=Run.new(function() n=n+1; return assert(row[n]) end,random(71),false)
+    local u=Run.new(function() n=n+1; return assert(row[n]) end,random(71),false,3)
     assert(u:setCore(core) and u:choose(1))
     u.target=1e8
     pull(u,1)
@@ -242,7 +242,7 @@ Auto.hold(plain)
 assert(not next(plain.locked))
 
 for _,marble in ipairs({false,true}) do
-    local u=Run.new(random(307),random(563),marble)
+    local u=Run.new(random(307),random(563),marble,3)
     assert(Auto.start(u,2,3))
     u.target=1e8
     for i=1,u.maxSpins do

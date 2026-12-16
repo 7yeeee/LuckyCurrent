@@ -1,5 +1,6 @@
 -- Compile once on entry to each island. Evaluations are side-effect free:
 -- the actual payout and the receipt use the very same resolver.
+local L=require('src.locale')
 local C=require('src.catalog')
 local Chance=require('src.chance')
 local Fusion=require('src.fusion')
@@ -168,7 +169,7 @@ function R.notice(result)
     local changes=result.redirects
     if changes and #changes>0 then
         local e=changes[#changes]
-        return C.info[e.id].name..' '..e.column..'轮→'..names[e.symbol]
+        return L.name(C.info[e.id])..L(' ',' R')..e.column..L('轮→','→')..L.ball(e.symbol)
     end
     local best,label,weight,match=nil,nil,0,nil
     for _,line in ipairs(result.lines or {result}) do
@@ -181,9 +182,9 @@ function R.notice(result)
         end
     end
     if best then
-        return (label and label..' ' or '')..best.note..(best.op=='factor' and ' ×' or ' +')..best.value
+        return (label and L.line(label)..' ' or '')..L.note(best.note)..(best.op=='factor' and ' ×' or ' +')..best.value
     elseif match then
-        return '融合 · '..Fusion.colors[match.match]..'色'..(match.kind=='triple' and '三同' or '对子')
+        return L('融合 · ','Fusion · ')..L.color(match.match)..L('色',' ')..(match.kind=='triple' and L('三同','Triple') or L('对子','Pair'))
     end
 end
 

@@ -1,6 +1,7 @@
 -- A self-contained display cabinet. Its reels and demonstration marbles
 -- have a private clock and never consume the player's random stream.
 local P=require('src.pixel')
+local L=require('src.locale')
 local Sign=require('src.marquee')
 local g=love.graphics
 local r,b,q,d,s,t=P.rect,P.box,P.poly,P.disc,P.spark,P.text
@@ -142,7 +143,12 @@ local function marquee()
     b('e48831',110,65,140,24,7)
     b('ffea87',111,65,138,22,6)
     b('331744',113,67,134,18,5)
-    t('幸 运 潮 汐',180,76,gold,1,ink,true)
+    for i=-1,1 do
+        local x=180+i*22
+        b('9f3c36',x-9,68,18,16,3)
+        b('fff3bf',x-9,68,18,14,3)
+        t('7',x,75,'dd3335',1,nil,true)
+    end
     for side=-1,1,2 do
         s(gold,180+side*48,76,3)
         r('c9784b',side<0 and 119 or 234,75,7,2)
@@ -295,22 +301,25 @@ local function board()
 end
 
 local function counter()
-    local function group(x,id,count)
-        local col=Marbles.types[id].color
-        P.blit(art.orbs.large[id],x-28,177,19/44)
-        t(Marbles.types[id].name,x-2,177,col,1,ink,true)
-        t('×'..count,x+23,177,cream,1,ink,true)
-    end
     if demo.reels.spinning then
-        t('转动中',180,177,cream,1,ink,true)
-    elseif demo.only then
-        group(180,demo.only,#demo.batch)
+        t(L('转动中','Spinning'),180,177,cream,1,ink,true)
     else
-        for i,line in ipairs(demo.result.lines) do
-            local count,id=Marbles.line(line)
-            group(135+(i-1)*90,id,count)
+        -- Read the queue in release order, with a plus between the four
+        -- stops and any extra balls won by either three-reel window.
+        local count,base=#demo.batch,#demo.reels.list
+        local x=180-8*count-(count>base and 6 or 0)-4
+        for i,ball in ipairs(demo.batch) do
+            if i==base+1 then
+                s(gold,x-2,176,4)
+                x=x+12
+            end
+            if i==demo.released and demo.time-demo.link.time<.13 then
+                d(cream,x,176,8)
+            end
+            P.blit(art.orbs.large[ball.symbol],x,176,16/44)
+            x=x+16
         end
-        r('625173',180,171,1,13)
+        t('= '..count,x+4,176,gold,1,ink,true)
     end
     for side=-1,1,2 do
         for i=0,2 do
@@ -328,8 +337,7 @@ local function chute()
     local kick=f<1 and floor((1-f)*3) or 0
     if f<1 then
         local col=Marbles.types[link.id].color
-        local column=Marbles.source(demo.result.lines[link.line],nil,'quad',link.line)
-        local source=78+(column-1)*68
+        local source=78+(link.col-1)*68
         for i=0,22 do
             local u=i/22
             local xx=floor(source+(px(link.x)-source)*u*u*(3-2*u))

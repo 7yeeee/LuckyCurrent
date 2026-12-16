@@ -30,12 +30,35 @@ return function(a,dir)
     require('tests.auto_drop_spec')
     require('tests.auto_voyage_spec')
     require('tests.playback_spec')
+    local L=require('src.locale')
+    local P=require('src.pixel')
+    local utf8=require('utf8')
+    local function assertEnglish(t)
+        if not L.en() or t=='中文' then return end
+        assert(P.font:hasGlyphs(tostring(t)),'Missing glyph on '..a.page..' / '..t)
+        for _,code in utf8.codes(tostring(t)) do
+            assert(code<0x4e00 or code>0x9fff,'Untranslated text on '..a.page..' / '..t)
+        end
+    end
+    require('tests.locale_spec')(a.storage,assertEnglish)
+    P.checkText=assertEnglish
+    if os.getenv('RELLROLL_TEST_LANGUAGE')=='en' then L.toggle(a.storage) end
+    local english=L.en()
     local g=love.graphics
     local game=a.game
     local function step(n)
         for i=1,n do love.update(1/60) end
     end
     local function key(k) love.keypressed(k,nil,false) end
+    local function settle()
+        local frames=0
+        while game.spinning or game.phase=='drop' do
+            step(1)
+            frames=frames+1
+            assert(frames<1600)
+        end
+        step(53)
+    end
     local function click(x,y,presses)
         local w,h=g.getDimensions()
         -- Menu popups keep their own coordinates on the portrait canvas.
@@ -114,6 +137,13 @@ return function(a,dir)
     assert(game.spins==0 and a.page=='title' and not game.gear and game.phase=='outfit')
     click(77,438)
     assert(a.page=='options' and g.getWidth()==menuW and g.getHeight()==menuH)
+    click(382,68)
+    assert(L.en()~=english and a.game==game and a.page=='options')
+    L.load(a.storage)
+    assert(L.en()~=english)
+    draw('switchedLanguage')
+    key('l')
+    assert(L.en()==english)
     local prefs=require('src.preferences')
     assert(prefs.read({read=function()return '9' end})==1)
     assert(not prefs.set(a,3))
@@ -151,6 +181,83 @@ return function(a,dir)
     assert(a.speed==1)
     key('escape')
     key('return')
+    -- A new profile picks only gear. A loss, restart or rules switch must
+    -- not grant access to the Core choice before a full six-island clear.
+    assert(a.page=='starter' and a.progress.unlocked==0 and game.unlocked==0)
+    game.starters={'sail','helm','diver'}
+    draw('firstGear')
+    click(320,171)
+    assert(a.page=='main' and game.core=='standard' and game.gear=='helm')
+    assert(game.selected and game.used==2 and #game.strips==3 and game.spins==0)
+    draw('firstMachine')
+    click(76,119)
+    assert(a.page=='collection' and a.book==require('src.loadout').coreTab)
+    draw('lockedCores')
+    key('escape')
+    key('p')
+    draw('standardRules')
+    key('escape')
+    local function switchRules()
+        key('escape')
+        key('t')
+        assert(a.page=='confirm')
+        key('return')
+        game=a.game
+        assert(a.page=='starter' and game.unlocked==0 and not game.gear)
+        game.starters={'sail','helm','diver'}
+        game.rng,game.lootRng=function() return 1 end,function() return 1 end
+    end
+    switchRules()
+    key('kp3')
+    assert(a.page=='main' and not game.marble and game.core=='standard' and game.gear=='diver')
+    draw('standardDirect')
+    game.target=1e9
+    for turn=1,game.maxSpins do
+        key('space')
+        settle()
+    end
+    assert(a.page=='end' and game.phase=='lost' and a.progress.unlocked==0)
+    key('return')
+    key('1')
+    assert(a.page=='main' and game.core=='standard' and game.spins==0)
+    switchRules()
+    key('1')
+    assert(a.page=='main' and game.marble and game.core=='standard')
+    for win,core in ipairs({'standard','quad','grid'}) do
+        for island=1,6 do
+            assert(a.page=='main' and game.stage==island and game.core==core)
+            game.target=1
+            key('space')
+            settle()
+            if island<6 then
+                assert(a.page=='reward' and game.unlocked==win-1 and a.progress.unlocked==win-1)
+                if win==1 and island==1 then
+                    key('v')
+                    draw('standardReceipt')
+                    key('escape')
+                end
+                key('1')
+                if a.page=='dock' or a.page=='fusion' then key('1') end
+            end
+        end
+        local id=({'quad','grid','lock'})[win]
+        assert(game.award==id and a.progress.fresh==id and a.page=='end' and game.phase=='won')
+        assert(require('src.progress').load(a.storage).unlocked==win)
+        draw(({'firstUnlock','secondUnlock','thirdUnlock'})[win])
+        key('return')
+        assert(a.page=='starter' and game.unlocked==win)
+        if win<3 then
+            key('1')
+            assert(a.page=='core' and not game.selected)
+            key(tostring(win+1))
+            click(147,183)
+            assert(a.page=='core' and not game.gear and game.spins==0)
+            draw(win==1 and 'oneCore' or 'twoCores')
+            click(win==1 and 320 or 406,183)
+            assert(a.page=='main' and game.core==id and game.selected and game.spins==0)
+            assert(not a.progress.fresh)
+        end
+    end
     assert(a.page=='starter')
     game.starters={'sail','helm','diver'}
     click(320,171)
@@ -528,7 +635,7 @@ return function(a,dir)
     assert(game.phase=='drop' and game.drop.launched==1)
     assert(math.abs(game.drop.sim.startTime-release)<1e-8)
     assert(math.abs(game.drop.records[1].originX-Board.track(release))<1e-6)
-    assert(a.page=='main' and #game.batch==6 and game.score==0)
+    assert(a.page=='main' and #game.batch==8 and game.score==0)
     draw('sevenLink')
     step(35)
     local pauseAt=0.4+157/60
@@ -546,6 +653,13 @@ return function(a,dir)
     key('p')
     key('escape')
     assert(a.page=='settings')
+    local savedSpeed,savedScore,state=a.speed,game.score,a.pinRng:getState()
+    click(385,119)
+    assert(L.en()~=english)
+    draw('switchedPaused')
+    key('l')
+    assert(L.en()==english and a.speed==savedSpeed and a.game==game and game.score==savedScore)
+    assert(game.drop.sim.tick==tick and a.pinRng:getState()==state)
     draw('autoSettings')
     click(320,307)
     assert(a.page=='title' and a.resume)
@@ -592,15 +706,6 @@ return function(a,dir)
     step(3)
     rail(pauseAt+30/60)
     draw('fastDrop')
-    local function settle()
-        local frames=0
-        while game.spinning or game.phase=='drop' do
-            step(1)
-            frames=frames+1
-            assert(frames<1600)
-        end
-        step(53)
-    end
     local picks={3,1,2,3,2}
     for stage=1,6 do
         if stage>1 then
@@ -958,11 +1063,14 @@ return function(a,dir)
         key('escape')
     end
     assert(a.progress.unlocked==6 and require('src.progress').load(a.storage).unlocked==6)
-    print('OK: multi-run unlocks, 3/4/5/6 selectable cores, direct and pin cabinets, receipts')
+    P.checkText=nil
+    assert(L.en()==english)
+    print('OK: language switch, persistence, cards and live HUD ('..(english and 'en' or 'zh')..')')
+    print('OK: multi-run unlocks, 1/2/3/4/5/6 selectable cores, direct and pin cabinets, receipts')
     if dir then
         require('src.voyage_ui').exportCatalog(dir)
         local result=assert(io.open(dir..'/tests-passed.txt','w'))
-        result:write('OK: main menu, gear, speeds 1/2/4, pin table, drops, 4 reels, 3 rows, locks, 3 initial cores and 3 permanent unlocks, 87 items, 6 starters, 36 dock modules, two optional fusions and board trials, 300 simulations, 96 manual loadouts, 6 stages, classic and display\n')
+        result:write('OK: main menu, gear, speeds 1/2/4, pin table, drops, Standard until first clear, 0/1/2/3/4/5/6 selectable cores, 87 items, 6 starters, 36 dock modules, two optional fusions and board trials, 300 simulations, 96 manual loadouts, 6 stages, classic and display\n')
         result:close()
     end
     print('OK: input, modal focus, reel sequence, win, loss, restart, fullscreen and resize')

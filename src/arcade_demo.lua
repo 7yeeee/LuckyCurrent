@@ -14,7 +14,7 @@ Demo.__index=Demo
 -- trajectories are still simulated, including rebounds and rail reversals.
 local examples={
     {row={6,6,6,6},seed=721241}, {row={1,1,4,4},seed=664113},
-    {row={5,5,5,5},seed=3049207}, {row={2,3,2,3},seed=5516},
+    {row={5,5,5,5},seed=3049207}, {row={2,3,2,4},seed=5516},
     {row={4,4,4,4},seed=6895}, {row={3,1,5,2},seed=8274}
 }
 local silent={play=function() end}
@@ -74,7 +74,7 @@ function Demo.new()
         if kind=='spawn' then
             ball.trail={}
             self.released=self.released+1
-            self.link={x=ball.x,id=ball.data.symbol,line=ball.data.line,time=self.time}
+            self.link={x=ball.x,id=ball.data.symbol,col=ball.data.col,time=self.time}
         elseif kind=='hit' then
             self.hits[i]=self.time
         elseif kind=='land' then

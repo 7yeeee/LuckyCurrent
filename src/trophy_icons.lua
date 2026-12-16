@@ -1,4 +1,4 @@
--- Celestial and seaside equipment, painted directly on the 24px grid.
+-- Celestial and arcade prizes, painted directly on the 24px grid.
 local P = require('src.pixel')
 local r,b,d,q,s = P.rect,P.box,P.disc,P.poly,P.spark
 local ink,white,cream = '191c33','fffef2','fff09c'
@@ -177,7 +177,7 @@ function draw.jackpot()
 end
 
 function draw.buoy()
-    -- Alternating panels follow both shaded edges of the life ring.
+    -- Red and white edge inserts around the blue center of the chip.
     for y=1,22 do
         for x=1,22 do
             local u,v = x-11.5,y-11.5
@@ -195,6 +195,11 @@ function draw.buoy()
             end
         end
     end
+    d(ink,12,12,6)
+    d(cream,12,12,5)
+    d(blue,12,12,4)
+    s(gold,12,12,3)
+    s(white,11,11,1)
     r(cream,10,3,4,1)
     r(peach,3,10,1,4)
     s(white,6,6,2)
@@ -223,100 +228,86 @@ function draw.flag()
 end
 
 function draw.crab()
-    -- Mirror the claws and walking legs about the middle of the shell.
-    for _,side in ipairs({1,-1}) do
-        local function limb(c,...)
+    -- Twin metal jaws on the red crane head.
+    b(ink,9,0,6,7,1)
+    r(steel,10,0,4,6)
+    r(ice,11,0,1,4)
+    d(ink,12,17,6)
+    d(blue,12,17,5)
+    d(aqua,11,16,4)
+    d(frost,10,15,2)
+    r(white,9,14,2,2)
+    r(sky,12,20,3,1)
+    for _,side in ipairs({-1,1}) do
+        local function jaw(c,...)
             local pts={...}
-            if side < 0 then
-                for i=1,#pts,2 do pts[i]=24-pts[i] end
-            end
+            for i=1,#pts,2 do pts[i]=12+pts[i]*side end
             q(c,unpack(pts))
         end
-        for j=0,2 do
-            local x,y=1+j*2,12+j*2
-            limb(ink,9,y, x+1,y, x,y+1, x,y+5, x+3,y+2, 9,y+3)
-            limb(red,9,y+1, x+1,y+1, x+1,y+3, x+3,y+2, 9,y+2)
-        end
-        limb(ink,0,7, 3,2, 4,6, 7,3, 8,8, 6,10, 9,13, 6,15, 3,11, 1,10)
-        limb(wine,1,7, 3,4, 4,7, 7,5, 7,8, 5,10, 8,13, 6,14, 2,10)
-        limb(red,1,7, 3,4, 4,8, 7,5, 6,9, 3,10)
-        local x=side==1 and 3 or 20
-        r(peach,x-1,7,2,2)
-        r(cream,x,6,1,1)
+        jaw(ink,3,6,8,7,11,12,11,17,7,22,4,21,7,16,7,13,3,10)
+        jaw(steel,4,7,7,8,10,12,10,17,6,21,8,16,8,12,4,9)
+        jaw(ice,5,8,7,8,10,12,10,16,9,17,9,12)
+        d(ink,12+side*8,12,2)
+        d(gold,12+side*8,12,1)
     end
-    b(ink,5,9,14,10,4)
-    b(wine,6,10,12,8,3)
-    b(red,6,10,12,7,3)
-    r(peach,8,11,8,2)
-    for _,x in ipairs({9,14}) do
-        d(ink,x,9,2)
-        r(white,x-1,8,2,2)
-        r(ink,x,9,1,1)
-    end
-    r(wine,10,14,4,1)
-    r(cream,10,16,4,1)
-    r(cream,7,12,2,1)
+    b(ink,4,3,16,9,3)
+    b(wine,5,4,14,7,2)
+    b(red,5,4,14,5,2)
+    r(peach,7,4,10,2)
+    r(white,7,4,3,1)
+    for x=8,16,4 do d(gold,x,8,1) end
+    s(white,19,4,2)
 end
 
 function draw.shell()
-    -- A stepped spire and violet nacre around the spiral aperture.
-    q(ink,1,17, 5,10, 7,10, 8,6, 11,6, 13,3, 15,4, 21,1, 20,8, 22,12, 20,19, 14,23, 7,20)
-    q('6c3d97',2,17, 6,11, 8,11, 9,7, 12,7, 14,4, 16,5, 20,3, 19,9, 21,13, 19,18, 14,22, 8,19)
-    q('e994eb',14,5, 20,3, 19,8)
-    q('c871ed',9,8, 13,6, 18,9, 12,11)
-    q('ffbee6',9,8, 13,6, 15,7, 10,9)
-    q('c781f6',2,17, 6,11, 13,12, 11,20)
-    q('fbaae8',3,17, 6,12, 9,13, 7,18)
-    d(ink,14,15,7)
-    d('bf70de',14,15,6)
-    d('f9b9f6',14,14,5)
-    d('7843a1',14,15,4)
-    d('b675de',14,15,3)
-    d('ffe2f6',14,14,2)
-    r('854195',14,14,2,2)
-    r('eea8f9',16,13,2,2)
-    r('fcceef',10,17,4,2)
-    r('fff4df',11,18,5,1)
-    r(white,11,10,3,1)
-    s(white,6,13,2)
-    s(cream,17,6,1)
+    -- A violet horn points at the outer reels.
+    b(ink,7,12,6,10,1)
+    r('633990',8,14,4,7)
+    r('ca85ff',8,14,2,6)
+    b(ink,1,6,11,10,3)
+    b('7745b0',2,7,8,8,2)
+    r('d696ff',3,8,6,3)
+    r(white,4,8,3,1)
+    q(ink,7,7,16,1,18,2,18,20,15,20,7,15)
+    q('8649cd',8,8,16,3,16,19,8,14)
+    q('c077fe',8,8,15,4,15,14,8,12)
+    q('f1ccff',8,8,15,4,15,7,8,10)
+    d(ink,16,10,3,9)
+    d(gold,16,10,2,8)
+    d(cream,16,9,2,6)
+    d('52286d',16,10,1,6)
+    r(ink,16,8,1,6)
+    r(white,15,4,1,3)
+    for _,y in ipairs({5,10,15}) do
+        r(amber,20,y,2,2)
+        r(cream,21,y+(y-10)/5,2,2)
+    end
+    s(white,5,4,2)
 end
 
 function draw.coral()
-    -- Rounded branching reef coral, growing from a tiny patch of seafloor.
-    local branches = {
-        {11,19, 11,13, 12,9, 11,5, 11,3},
-        {11,14, 7,13, 4,10, 4,6},
-        {7,13, 7,9}, {11,8, 8,6},
-        {11,17, 16,15, 19,11, 19,7},
-        {16,15, 15,11}, {19,10, 16,8, 16,5}
-    }
-    local function reef(color,size,offset)
-        for _,branch in ipairs(branches) do
-            for i=3,#branch,2 do
-                local x,y = branch[i-2],branch[i-1]
-                local dx,dy = branch[i]-x,branch[i+1]-y
-                local n = math.max(math.abs(dx),math.abs(dy))
-                for j=0,n do
-                    local u,v = math.floor(x+dx*j/n+0.5),math.floor(y+dy*j/n+0.5)
-                    d(color,u+offset,v,size)
-                end
-            end
-        end
+    -- Spring-loaded plunger with alternating front and back coils.
+    b(ink,3,17,18,6,2)
+    b(copper,4,18,16,4,1)
+    r(amber,5,18,14,2)
+    r(cream,6,18,4,2)
+    b(ink,9,5,6,13,1)
+    r(steel,10,6,4,11)
+    r(ice,10,6,1,11)
+    for y=6,14,4 do
+        q(ink,4,y,19,y+1,19,y+5,4,y+4)
+        q(copper,5,y+1,18,y+2,18,y+4,5,y+3)
+        q(ink,4,y+2,19,y-1,19,y+3,4,y+6)
+        q(amber,5,y+2,18,y,18,y+3,5,y+5)
+        q(gold,5,y+2,18,y,18,y+2,5,y+4)
+        r(cream,7,y+2,4,1)
     end
-    reef(ink,2,0)
-    reef(red,1,0)
-    reef(peach,0,-1)
-    for _,tip in ipairs({{11,3},{4,6},{7,9},{8,6},{16,5},{19,7},{15,11}}) do
-        r('ffcc91',tip[1]-1,tip[2]-1,2,1)
-    end
-    b(ink,4,18,16,5,2)
-    b(steel,5,19,14,3,1)
-    b(sky,6,19,8,2,1)
-    d(ink,15,19,2)
-    d(aqua,15,19,1)
-    r(ice,8,19,3,1)
-    r(white,15,18,1,1)
+    b(ink,1,1,22,6,2)
+    b(wine,2,2,20,4,1)
+    b(red,2,2,20,3,1)
+    r(peach,4,2,15,1)
+    r(white,5,2,4,1)
+    s(white,19,7,2)
 end
 
 function draw.fish()

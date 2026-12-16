@@ -1,5 +1,6 @@
 -- All peg and slot coordinates come from the fixed-step simulation.
 local P=require('src.pixel')
+local L=require('src.locale')
 local Board=require('src.pegboard')
 local FX=require('src.board_fx')
 local M=require('src.marbles')
@@ -11,7 +12,7 @@ local art,bed
 local colours={peg='9adaff',lit='ffcb43',bumper='43ffcc'}
 local bins={'266898','434973','bf3849','434973','266898'}
 
-local function seabed()
+local function playfield()
     -- Enamel moulding, brass pins and a stepped glass lip.
     b(ink,0,2,334,260,12)
     b('6c2739',2,2,330,258,11)
@@ -55,23 +56,19 @@ local function seabed()
             r('91f7e3',x-1,y-1,2,1,0.38)
         else r('90dce0',x,y,1,1,0.35) end
     end
-    for j=0,299 do
-        local y=floor(186+8*math.sin(j*0.04)+3*math.sin(j*0.12))
-        r('163956',j,y,1,207-y)
-        local y2=floor(195+5*math.sin(j*0.09+2))
-        r('102b46',j,y2,1,207-y2)
+    -- Five recessed panels with stepped lamp strips along the outer edges.
+    for i=0,4 do
+        local x=60*i
+        b('163956',x+1,186,58,26,8)
+        b('102b46',x+1,188,58,24,8)
+        r('18516b',x+21,200,18,1)
     end
-    -- Branching seaweed on either side of the lowest row.
-    for i=0,1 do
-        local dx=i==0 and 1 or -1
-        for j=1,4 do
-            local x=(i==0 and 2 or 297)+dx*(j*9)
-            local h=10+(j*23)%33
-            for n=0,h do
-                local xx=x+floor(2*math.sin(n*0.23+j))
-                r('166071',xx,205-n,2,1)
-                if n%6==0 then r('20807a',xx+(n%12==0 and -3 or 1),204-n,4,2) end
-            end
+    for i=0,5 do
+        local height=({9,7,4,6,3,2})[i+1]
+        for j=1,height do
+            local c=j==height and '20807a' or '166071'
+            r(c,3+7*i,205-4*j,5,2)
+            r(c,292-7*i,205-4*j,5,2)
         end
     end
     for _,p in ipairs(Board.pegs) do
@@ -101,7 +98,7 @@ function T.build(sprites)
     local orbs=require('src.orb_art').build(sprites)
     art=require('src.pin_art').build(orbs)
     T.art=art
-    bed=P.canvas(334,262,seabed)
+    bed=P.canvas(334,262,playfield)
 end
 
 function T.reset(a)
@@ -129,6 +126,11 @@ local function float(v,label)
     v.labels[#v.labels+1]=label
 end
 
+-- Effects may outlive a trip to Settings. Resolve their text at draw time.
+local function caption(zh,en,bonus)
+    return {zh=zh,en=en,bonus=bonus or ''}
+end
+
 local function event(a,kind,ball,i,rec)
     local v=a.pin
     FX.event(a,kind,ball,i,rec)
@@ -137,15 +139,15 @@ local function event(a,kind,ball,i,rec)
     if rec.potluck and (kind=='spawn' or kind=='fork') then
         local dx=ball.x<150 and 42 or -42
         float(v,{x=ball.x+dx,y=math.max(10,math.min(192,ball.y+7)),life=.4,
-            text='幸运 +'..(rec.potluck*10)..'%',col=gold,special=true})
+            text=caption('幸运 +','Luck +',(rec.potluck*10)..'%'),col=gold,special=true})
     end
     if kind=='spawn' then
         v.kick=0.15
-        v.link={id=ball.data.symbol,line=ball.data.line,column=ball.data.column,x=T.x+ball.x,life=.20}
+        v.link={data=ball.data,x=T.x+ball.x,life=.20}
         v.flash=M.types[ball.data.symbol].color
         if rec.copy then
             local side=ball.x<150 and 1 or -1
-            float(v,{x=ball.x+side*38,y=rec.potluck and 32 or 14,life=0.43,text='双生 +1',col=mint,special=true})
+            float(v,{x=ball.x+side*38,y=rec.potluck and 32 or 14,life=0.43,text=caption('双生 +1','Twin +1'),col=mint,special=true})
         end
     elseif kind=='hit' then
         local peg=Board.pegs[i]
@@ -158,16 +160,16 @@ local function event(a,kind,ball,i,rec)
         local flare=kind=='flare'
         sound=flare and 'chime' or 'bounce'
         float(v,{x=math.max(36,math.min(264,ball.x)),y=math.max(10,ball.y-17),life=0.44,
-            special=true,text=flare and '烟花 +100%' or '强力反弹',col=flare and 'ffb27e' or mint})
+            special=true,text=flare and caption('烟花 +100%','Firework +100%') or caption('强力反弹','Power Bounce'),col=flare and 'ffb27e' or mint})
     elseif kind=='fork' or kind=='nova' or kind=='mirror' then
         local label,col
         if kind=='fork' then
-            sound,label,col='launch','分裂 +1','82ffbd'
+            sound,label,col='launch',caption('分裂 +1','Split +1'),'82ffbd'
         elseif kind=='nova' then
-            sound,label,col='chime','星爆 +'..(rec.novaGain*10)..'%','ffde6c'
+            sound,label,col='chime',caption('星爆 +','Starburst +',(rec.novaGain*10)..'%'),'ffde6c'
             for _,idx in ipairs(rec.novaPins) do v.hits[idx]=0.22 end
         else
-            sound,label,col='pocket','镜像 +'..rec.mirrorPoints,'97eaff'
+            sound,label,col='pocket',caption('镜像 +','Mirror +',rec.mirrorPoints),'97eaff'
         end
         local x=kind=='mirror' and rec.mirrorSlot*60-30 or ball.x
         local y=kind=='mirror' and 175 or math.max(14,ball.y-16)
@@ -177,30 +179,30 @@ local function event(a,kind,ball,i,rec)
         sound=meteor and 'chime' or 'arc'
         for _,idx in ipairs(rec.extraPins) do v.hits[idx]=.22 end
         float(v,{x=math.max(44,math.min(256,ball.x)),y=math.max(11,ball.y-17),life=.48,
-            text=(meteor and '流星 +' or '声呐 +')..(rec.extraGain*10)..'%',
+            text=caption(meteor and '流星 +' or '脉冲 +',meteor and 'Meteor +' or 'Pulse +',(rec.extraGain*10)..'%'),
             col=meteor and '9ddfff' or mint,special=true})
     elseif kind=='pinata' or kind=='balloon' or kind=='glider' or kind=='clover' then
         local label,color
         if kind=='pinata' then
-            label,color,sound='彩纸 +150%','ff9ede','chime'
+            label,color,sound=caption('彩纸 +150%','Confetti +150%'),'ff9ede','chime'
         elseif kind=='balloon' then
-            label,color,sound='气球升空','ffcc73','bounce'
+            label,color,sound=caption('气球升空','Lift Off'),'ffcc73','bounce'
         elseif kind=='glider' then
-            label,color,sound=ball.vx<0 and '← 滑翔' or '滑翔 →','83dfff','launch'
+            label,color,sound=ball.vx<0 and caption('← 滑翔','← Glide') or caption('滑翔 →','Glide →'),'83dfff','launch'
         else
-            label,color,sound='幸运倍率 +3','81ffa1','chime'
+            label,color,sound=caption('幸运倍率 +3','Clover +3x'),'81ffa1','chime'
         end
         float(v,{x=math.max(42,math.min(258,ball.x)),y=math.min(180,math.max(11,ball.y-17)),
             life=.48,special=true,text=label,col=color})
     elseif kind=='amber' then
         sound='chime'
         float(v,{x=math.max(44,math.min(256,ball.x)),y=math.max(14,ball.y-17),
-            life=.46,special=true,text='琥珀 +100%',col='ffbf56'})
+            life=.46,special=true,text=caption('琥珀 +100%','Amber +100%'),col='ffbf56'})
     elseif kind=='mooring' or kind=='net' then
         sound='chime'
         local tie=kind=='mooring'
         float(v,{x=math.max(42,math.min(258,i*60-30)),y=tie and 155 or 135,
-            life=.5,special=true,text=tie and '系泊 +2' or '兜底 +1.5',col=tie and 'ff9779' or 'b6ff72'})
+            life=.5,special=true,text=tie and caption('连击 +2','Combo +2') or caption('兜底 +1.5','Net +1.5'),col=tie and 'ff9779' or 'b6ff72'})
     elseif kind=='arc' or kind=='windchime' then
         sound='arc'
         for j,p in ipairs(Board.pegs) do
@@ -208,10 +210,11 @@ local function event(a,kind,ball,i,rec)
         end
         local chime=kind=='windchime'
         float(v,{x=150,y=chime and 37 or 17,life=0.49,special=true,
-            text=(chime and '风铃 +' or '电弧 +')..(rec[kind..'Gain']*10)..'%',col=chime and 'ff90bd' or 'f8c5ff'})
+            text=caption(chime and '风铃 +' or '电弧 +',chime and 'Chime +' or 'Arc +',
+                (rec[kind..'Gain']*10)..'%'),col=chime and 'ff90bd' or 'f8c5ff'})
     elseif kind=='pump' or kind=='portal' or kind=='lifering' then
         sound=kind=='lifering' and 'pump' or kind
-        local label=kind=='lifering' and '救生筏' or kind=='pump' and '回流' or '折跃'
+        local label=kind=='lifering' and caption('回弹垫','Pad') or kind=='pump' and caption('回送','Pump') or caption('折跃','Warp')
         float(v,{x=ball.x,y=19,life=0.48,text=label,col=kind=='lifering' and 'ffb05e' or kind=='pump' and mint or 'e1c3ff'})
     elseif kind=='land' then
         sound='pocket'
@@ -387,7 +390,7 @@ function T.draw(a)
                 d(color,p[1],p[2],4-floor(i/2),nil,0.6-0.07*i)
             end
             d(color,x,y,8,nil,0.22)
-            d(white,x,y,6,nil,0.78)
+            d(ball.data.bonus and gold or white,x,y,6,nil,0.78)
             local alias=ball.data.alias or 0
             if alias>0 then
                 d('ffe86f',x,y,7,nil,0.35)
@@ -398,11 +401,15 @@ function T.draw(a)
         end
     end
     for _,p in ipairs(v.labels) do
+        local text=p.text
+        if type(text)=='table' then text=L(text.zh,text.en)..text.bonus end
+        local x=p.x
         if p.score or p.special then
-            local w=p.special and math.max(70,P.font:getWidth(p.text)+8) or 44
-            b(ink,p.x-w/2,floor(p.y)-8,w,16,3,0.86)
+            local w=math.max(p.special and 70 or 44,P.font:getWidth(text)+8)
+            x=math.max(w/2,math.min(Board.width-w/2,x))
+            b(ink,x-w/2,floor(p.y)-8,w,16,3,0.86)
         end
-        t(p.text,p.x,p.y,p.col,1,ink,p.score~=nil)
+        t(text,x,p.y,p.col,1,ink,p.score~=nil)
     end
     g.pop()
 end

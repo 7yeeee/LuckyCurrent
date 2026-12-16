@@ -132,7 +132,7 @@ end
 function Board:fork(parent,index)
     local data,id=parent.data,#self.queue+1
     self.queue[id]={line=data.line,symbol=data.symbol,charge=math.ceil(data.charge/2),
-        child=true,parent=parent.id,alias=data.alias,column=data.column}
+        child=true,parent=parent.id,alias=data.alias,col=data.col,row=data.row}
     local child=newBall(self,id)
     local peg=self.layout.pegs[index]
     child.x,child.y=parent.x,parent.y

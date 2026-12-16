@@ -1,6 +1,7 @@
 -- Reel renderers reuse their textures by sprite table identity. Keep each
 -- actual colour map stable while a reel or an old receipt is using it.
 local P=require('src.pixel')
+local L=require('src.locale')
 local F=require('src.fusion')
 local M=require('src.marbles')
 local Orbs={}
@@ -65,7 +66,7 @@ local function preview(from,to,x,y,time,hot)
         local lift=sign*math.floor(2*math.sin(phase)+.5)
         P.blit(art.large[id],cx,y-7+lift,(hot and 52 or 48)/44)
         P.spark(white,cx+sign*22,y-30,2)
-        t(M.types[id].name..'球',cx,y+31,color,1,ink,true)
+        t(L(M.types[id].name..'球',L.ball(id)),cx,y+31,color,1,ink,true)
     end
     arrow(x+math.floor(1.5*math.sin(time*4)+.5),y-7)
 end
@@ -75,10 +76,10 @@ function Orbs.option(link,x,y,time,hot,u)
     local src,dst=M.types[from],M.types[to]
     local mid=x+77
     preview(from,to,mid,y+51,time,hot)
-    t(F.colors[from]..'色',mid-42,y+115,src.color,2,ink,true)
-    t('也算',mid,y+116,white,1,ink,true)
-    t(F.colors[to]..'色',mid+42,y+115,dst.color,2,ink,true)
-    t('可凑'..dst.name..'对子和三同',mid,y+139,white)
+    t(L(F.colors[from]..'色',L.color(from)),mid-42,y+115,src.color,2,ink,true,54)
+    t(L('也算','as'),mid,y+116,white,1,ink,true)
+    t(L(F.colors[to]..'色',L.color(to)),mid+42,y+115,dst.color,2,ink,true,54)
+    t(L('可凑'..dst.name..'对子和三同',L.ball(to)..' Pairs & Triples'),mid,y+139,white,1,nil,nil,142)
     -- Actual occupied stops, including previous aliases. This is a count,
     -- not a probability (the reels may have different lengths or be held).
     local before,extra=0,0
@@ -88,11 +89,11 @@ function Orbs.option(link,x,y,time,hot,u)
             elseif id==from then extra=extra+1 end
         end
     end
-    t('转轮'..F.colors[to]..'色格  '..before..' → '..(before+extra),mid,y+154,dst.color,1,ink)
+    t(L('转轮'..F.colors[to]..'色格  ',L.color(to)..' stops  ')..before..' → '..(before+extra),mid,y+154,dst.color,1,ink)
     b(ink,x+8,y+165,138,41,4)
     P.blit(art.fusedLarge[from][to],x+26,y+185,.67)
-    t('额外获得',x+93,y+176,'b7cbd8')
-    t(dst.rule,x+93,y+193,dst.color,1,ink)
+    t(L('额外获得','Extra skill'),x+93,y+176,'b7cbd8')
+    t(L.rule(to),x+93,y+193,dst.color,1,ink,nil,98)
 end
 
 -- The two slots flank the reward title, so a choice never hides the
@@ -109,11 +110,11 @@ function Orbs.links(map)
         if link then
             local from,to=unpack(link)
             P.blit(art.fusedLarge[from][to],x-34,51,.52)
-            t(F.colors[from],x-9,51,M.types[from].color,1,ink,true)
+            t(L.color(from),x-9,51,M.types[from].color,1,ink,true,25)
             t('→',x+11,51,gold,1,ink,true)
-            t(F.colors[to],x+31,51,M.types[to].color,1,ink,true)
+            t(L.color(to),x+31,51,M.types[to].color,1,ink,true,26)
         else
-            t('融合空位 '..index,x,51,'89a7b8',1,ink)
+            t(L('融合空位 ','Fusion slot ')..index,x,51,'89a7b8',1,ink)
         end
     end
 end
@@ -157,14 +158,14 @@ function Orbs.tooltip(a,x,y,frame)
     local src,dst=M.types[id],M.types[to]
     frame(x-111,y-41,222,82,dst and gold or src.color)
     P.blit(Orbs.faces(map)[id],x-81,y,.95)
-    t(src.name..'球  ·  '..F.colors[id]..'色',x+22,y-26,src.color,1,ink,true)
-    t(src.rule,x+22,y-9,white)
+    t(L(src.name..'球  ·  '..F.colors[id]..'色',L.ball(id)..'  ·  '..L.color(id)),x+22,y-26,src.color,1,ink,true)
+    t(L.rule(id),x+22,y-9,white)
     if dst then
-        t('也算'..F.colors[to]..'色'..dst.name..'球',x+22,y+9,dst.color,1,ink,true)
-        t(dst.rule,x+22,y+26,white)
+        t(L('也算'..F.colors[to]..'色'..dst.name..'球','Also '..L.ball(to)..'  ·  '..L.color(to)),x+22,y+9,dst.color,1,ink,true,153)
+        t(L.rule(to),x+22,y+26,white)
     else
-        t(F.full(map) and '单色  ·  融合已满' or '尚未融合',x+22,y+9,'95cddc')
-        t('点击查看弹珠玩法',x+22,y+26,'95cddc')
+        t(F.full(map) and L('单色  ·  融合已满','Unfused  ·  Slots full') or L('尚未融合','Unfused'),x+22,y+9,'95cddc')
+        t(L('点击查看弹珠玩法','Click for Pinball rules'),x+22,y+26,'95cddc')
     end
     return true
 end

@@ -67,9 +67,9 @@ return function(section)
         function(m)
             for _,n in pairs(m.groups) do if n>=2 then return 2 end end
         end)
-    gear('pilot','引航灯','ffba82','起始装备加分时 ×1.5','未加分则补 10 分','echo',
+    gear('pilot','助推灯','ffba82','起始装备加分时 ×1.5','未加分则补 10 分','echo',
         function(m)
-            if m.starterActive then return 1.5,'引航','factor' end
+            if m.starterActive then return 1.5,'助推','factor' end
             return 10,'补给','add'
         end,'起始装备')
 end

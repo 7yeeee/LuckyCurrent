@@ -1,5 +1,6 @@
--- Share line charge across its original balls before applying launch items.
+-- Each visible cell launches one full-energy ball before match bonuses.
 -- No part of the slot evaluation is directly credited to the island.
+local L=require('src.locale')
 local Board=require('src.pegboard')
 local M={
     pockets={1.5,1,3,1,1.5},
@@ -14,16 +15,15 @@ local M={
     }
 }
 
--- Keep the first island unchanged. Later islands allow time to use
--- supplies even as overlapping colours increase the number of matches.
+-- Each layout has its own number of visible cells and eligible bonus lines.
 local targets={
-    standard={295,495,790,1130,1655,2100},
-    quad={580,1150,2200,3800,6800,11200},
-    grid={865,1850,3350,5850,10750,17500},
-    lock={325,600,1100,1900,3400,5300},
-    cross={865,1850,3350,5850,10750,17500},
-    cascade={410,920,1830,3290,6250,10200},
-    orbit={1110,2390,4330,7590,14000,22750}
+    standard={1080,1900,3100,4400,6500,8400},
+    quad={1650,3400,6500,11400,20500,34000},
+    grid={3200,7000,13100,23500,45000,75000},
+    lock={1200,2300,4300,7600,14000,22500},
+    cross={2950,6200,11500,20500,39000,66000},
+    cascade={2100,4150,7700,13500,26500,43000},
+    orbit={2400,5200,9300,16500,31500,53000}
 }
 function M.targets(core)
     return {unpack(targets[core])}
@@ -31,82 +31,72 @@ end
 
 -- The relic catalogue is shared by both voyage rulesets.
 function M.description(game,info,i)
+    if L.en() then return L.description(game,info,i) end
     local s=info.lines[i]
     if not game.marble then return s end
     -- Keep the inventory category distinct from actual pin-table devices.
     if not s:find('图案道具',1,true) then s=s:gsub('图案','弹珠') end
     return (s:gsub('基础分','基础能量'):gsub('本线得分','本线能量'):gsub('得分','能量'):gsub(' 分',' 能量')
         :gsub('同一行四枚相同，行分翻倍','四同让本行能量翻倍')
-        :gsub('上中下三行同时计分','上中下三行分别出球')
-        :gsub('单行三轮，保留原版关卡','单行三轮，每转出一组球'))
+        :gsub('上中下三行同时计分','九球全出，三行分别加球')
+        :gsub('中行和两条斜线计分','九球全出，中行和斜线加球')
+        :gsub('中心格参与全部三线','中心格取三线最高能量')
+        :gsub('中行对子加算上行','九球全出，中行对子开上行')
+        :gsub('单行三轮，首通前固定','每转发射 3 颗原球')
+        :gsub('中排三枚组成一条线','对子加 1 颗，三同加 2 颗'))
 end
 
-local counts={miss=1,pair=2,triple=3}
+local bonusCount={miss=0,pair=1,triple=2}
+local unlitCharge=require('src.relics').miss
 
--- Use the real contributor to a mixed match for the reel badge. The two
--- quad windows still prefer opposite ends when several sources qualify.
-local function contributor(line,symbols,reverse)
-    local row,aliases=line.symbols or symbols,line.fusion
-    if not line.match then return 2,row[2] end
-    local natural
-    for n=1,3 do
-        local k=reverse and 4-n or n
-        local id=row and row[k]
-        if id and (not line.mask or line.mask[k]) then
-            if aliases and aliases[id]==line.match then return k,id end
-            if id==line.match and not natural then natural=k end
+function M.lineCharge(result,line)
+    return result.doubled and result.doubled[line.row] and line.score*2 or line.score
+end
+
+-- The physical window, not the list of paylines, owns the originals.
+-- Release in reading order. Shared cells keep the best charge (first line
+-- wins ties), and even cells outside the active paths get a normal shot.
+function M.make(result,symbols,rules,fusion)
+    local lines=result.lines or {result}
+    local rows=result.window or {result.symbols or symbols}
+    local aliases=lines[1].fusion or fusion
+    local batch,originals={},{}
+    local function add(id,col,row,charge,line,bonus)
+        local ball={symbol=id,alias=aliases and aliases[id] or 0,col=col,row=row,
+            charge=charge,line=line,bonus=bonus}
+        batch[#batch+1]=ball
+        return ball
+    end
+    for y,row in ipairs(rows) do
+        originals[y]={}
+        for x,id in ipairs(row) do
+            originals[y][x]=add(id,x,y,unlitCharge,0)
         end
     end
-    return natural or 2,line.match
-end
 
-function M.line(line,symbols)
-    local _,id=contributor(line,symbols)
-    return counts[line.kind],id
-end
-
-function M.source(line,symbols,core,j)
-    local column,id=contributor(line,symbols,core=='quad' and j==2)
-    if core=='quad' then column=column+j-1 end
-    return column,counts[line.kind],id
-end
-
-function M.make(result,symbols,rules,fusion)
-    local batch={}
-    for i,line in ipairs(result.lines or {result}) do
-        local row,aliases=line.symbols or symbols,line.fusion or fusion
-        local count,charge=counts[line.kind],line.score
-        if result.doubled and result.doubled[line.row] then charge=charge*2 end
-        local sent=0
-        local function add(id,column)
-            sent=sent+1
-            local share=math.floor(charge/count)+(sent<=charge%count and 1 or 0)
-            batch[#batch+1]={symbol=id,alias=aliases and aliases[id] or 0,
-                charge=share,line=i,column=column}
-        end
-        if not line.match then
-            add(row[2],2)
-        else
-            -- A borrowed colour counts toward the match without repainting
-            -- the source ball. Only pure wildcard substitutions change type.
-            if row then
-                for k=1,3 do
-                    local id=row[k]
-                    local matches=id==line.match or (aliases and aliases[id]==line.match)
-                    if (line.mask and line.mask[k]) or (not line.mask and matches) then
-                        add(matches and id or line.match,k)
-                        if sent==count then break end
-                    end
-                end
+    -- Each active line adds its own rewards, even at a crossing. Copy the
+    -- first matching contributors, keeping both colours of a fused marble.
+    -- A pure wildcard substitution only changes the bonus, never the stop.
+    for i,line in ipairs(lines) do
+        local charge=M.lineCharge(result,line)
+        local remaining=bonusCount[line.kind]
+        for k=1,3 do
+            local cell=line.cells and line.cells[k]
+            local ball=originals[cell and cell.row or 1][cell and cell.col or k]
+            if ball.line==0 or charge>ball.charge then
+                ball.line,ball.charge=i,charge
             end
-            -- A simulated payline may supply just the match and its score.
-            while sent<count do add(line.match) end
+            if remaining>0 and line.mask[k] then
+                local natural=ball.symbol==line.match or ball.alias==line.match
+                add(natural and ball.symbol or line.match,ball.col,ball.row,charge,i,true)
+                remaining=remaining-1
+            end
         end
     end
     if rules and rules.split then
         local first=batch[1]
         table.insert(batch,2,{symbol=first.symbol,charge=first.charge,line=first.line,
-            alias=first.alias,column=first.column,copy=true})
+            alias=first.alias,col=first.col,row=first.row,copy=true})
     end
     return batch
 end
@@ -177,7 +167,7 @@ end
 local function launch(drop,ball)
     local data=ball.data
     local rec={originX=ball.x,originY=ball.y,hits=0,contacts=0,boost=10,
-        charge=data.charge,symbol=data.symbol,copy=data.copy,alias=data.alias or 0,
+        charge=data.charge,symbol=data.symbol,copy=data.copy,bonus=data.bonus,alias=data.alias or 0,
         child=data.child,parent=data.parent}
     if drop.sim.rules.potluck then
         rec.potluck=1+drop.sim:roll('potluck',9)

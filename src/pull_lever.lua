@@ -1,6 +1,7 @@
 -- Dedicated lever for the marble cabinet. Use the same rectangles for input
 -- and rendering, so the entire handle, including its shaft, starts a spin.
 local P=require('src.pixel')
+local L=require('src.locale')
 local t,r,b,d,q,s=P.text,P.rect,P.box,P.disc,P.poly,P.spark
 local ink,cream,gold,wine,teal='080f26','fffbd3','ffce43','6f102e','75efd8'
 local floor=math.floor
@@ -190,7 +191,7 @@ function Lever.draw(a,pull)
         local y=keycap(left,buttonTop,width,bottom-buttonTop,pressed and 1 or pull)
         if hot then b('fff385',left+5,buttonTop+4,width-10,44,5,0.16) end
         if u.spinning then
-            t('转动中',middle,y,cream,2,wine,true)
+            t(L('转动中','Spinning'),middle,y,cream,2,wine,true,width-20)
         else
             local offset=hot and 3 or floor(1+1.5*math.sin(a.time*5))
             for i=0,1 do
@@ -198,9 +199,9 @@ function Lever.draw(a,pull)
                 arrow(left+12+i*9+offset,y,c,1)
                 arrow(left+width-13-i*9-offset,y,c,-1)
             end
-            t('拉杆',middle,y-8,cream,2,'901227',true)
+            t(L('拉杆','Spin'),middle,y-8,cream,2,'901227',true)
             b('a6112b',middle-21,y+6,43,16,3)
-            t('空格',middle,y+14,cream,1,'76132c',true)
+            t(L('空格','Space'),middle,y+14,cream,1,'76132c',true)
         end
         return
     end
@@ -210,12 +211,12 @@ function Lever.draw(a,pull)
     b('122b42',left+4,buttonTop+3,width-8,52,5)
     if u.phase=='drop' then
         local count,total=u.drop.landed,#u.batch
-        t('落球中 '..(a.speed or 1)..'×',middle,buttonTop+14,teal,1,ink,true)
-        t('落袋 '..count..' / '..total,middle,buttonTop+31,cream,1,ink)
+        t(L('落球中 ','Dropping ')..(a.speed or 1)..'×',middle,buttonTop+14,teal,1,ink,true)
+        t(L('落袋 ','Landed ')..count..' / '..total,middle,buttonTop+31,cream,1,ink)
         b(ink,middle-56,buttonTop+42,112,8,2)
         if count>0 then r(teal,middle-54,buttonTop+44,floor(108*count/total),4) end
     else
-        t('结算中',middle,buttonTop+28,gold,1,ink,true)
+        t(L('结算中','Scoring'),middle,buttonTop+28,gold,1,ink,true)
     end
 end
 

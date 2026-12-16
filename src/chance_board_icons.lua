@@ -168,29 +168,38 @@ function draw.glider()
 end
 
 function draw.lifering()
-    d(ink,12,15,11,7)
-    d(blue,12,15,10,6)
-    d(aqua,12,14,9,5)
-    d(ink,12,12,11,8)
-    d(wine,12,12,10,7)
-    d(orange,12,11,10,6)
-    d(gold,12,10,9,5)
-    d(ink,12,11,6,3)
-    d(navy,12,11,5,2)
-    d(blue,12,12,4,1)
-    for _,x in ipairs({6,16}) do
-        r(cream,x,7,3,2)
-        r(white,x,6,2,2)
-        r(white,x,14,3,2)
-        r(coral,x,16,3,2)
+    -- Compression springs under a padded platform and a rebounding ball.
+    b(ink,2,19,20,5,2)
+    b(navy,3,20,18,3,1)
+    r(aqua,4,20,16,1)
+    r(ice,5,20,7,1)
+    for _,x in ipairs({4,13}) do
+        b(ink,x,13,7,8,1)
+        r(navy,x+1,15,5,5)
+        for y=15,19,2 do
+            r(aqua,x+1,y,5,1)
+            r(ice,x+1,y,2,1)
+        end
     end
-    q(ink,2,22,0,19,17,2,20,5)
-    q(cream,2,21,1,19,17,3,19,5)
-    q(ink,13,6,17,1,22,0,21,5,17,9)
-    q(red,14,6,18,2,21,1,20,5,17,8)
-    q(coral,15,6,18,2,20,2)
-    r(ice,8,20,6,1)
-    r(white,15,19,4,1)
+    b(ink,0,9,24,7,3)
+    b(wine,1,10,22,5,2)
+    b(orange,1,10,22,4,2)
+    r(gold,3,10,18,2)
+    r(cream,4,10,9,1)
+    for _,x in ipairs({4,17}) do
+        r(red,x,10,3,4)
+        r(coral,x,10,3,2)
+    end
+    d(ink,12,4,4)
+    d(blue,12,4,3)
+    d(aqua,11,3,2)
+    r(white,10,2,2,2)
+    for _,x in ipairs({5,18}) do
+        r(cream,x,4,1,4)
+        r(orange,x,6,1,2)
+    end
+    s(white,2,5,1)
+    s(gold,21,3,2)
 end
 
 function draw.balloon()
@@ -239,49 +248,55 @@ function draw.compassrose()
 end
 
 function draw.sonar()
+    -- A short, sharp pulse on a round glass display.
     d(ink,12,12,11)
     d(navy,12,12,10)
     d(aqua,12,11,10)
     d(ink,12,11,9)
-    for i=3,8,4 do
-        d(pine,12,11,i)
-        d(ink,12,11,i-1)
+    for x=8,16,4 do
+        r(pine,x,5,1,13)
+        r(pine,6,x,13,1)
     end
-    r(pine,12,3,1,17)
-    r(pine,4,11,17,1)
-    q(pine,12,11,12,3,18,5,20,9)
-    q(green,12,11,16,4,19,7)
-    q(mint,12,11,18,5,19,7)
-    s(gold,8,8,1)
-    s(aqua,14,15,1)
-    d(white,12,11,1)
+    q(green,4,11,7,11,9,4,10,4,13,15,15,8,16,8,18,11,21,11,21,13,17,13,16,11,14,18,12,18,10,9,9,13,4,13)
+    r(mint,4,11,4,1)
+    r(mint,8,7,1,5)
+    r(mint,10,6,1,4)
+    r(mint,11,10,1,4)
+    r(mint,12,14,1,3)
+    r(mint,14,12,1,3)
+    r(mint,15,9,1,3)
+    r(mint,17,11,4,1)
+    d(white,9,5,1)
     r(ice,7,3,4,1)
     s(white,19,5,2)
 end
 
 function draw.beacon()
-    for j=0,9 do
-        local h=5-math.floor(j/2)
-        for _,x in ipairs({j,23-j}) do
-            r(gold,x,9-h,1,2*h,.25+j*.03)
-            r(cream,x,11-h,1,math.max(1,2*h-4))
-        end
-    end
-    q(ink,8,8,16,8,20,23,4,23)
-    q(coral,9,9,15,9,18,22,6,22)
-    q(white,9,9,14,9,15,22,6,22)
-    q(red,8,14,16,12,17,16,7,18)
-    q(wine,15,13,16,12,17,16,15,16)
-    b(ink,6,4,12,9,1)
-    r(orange,8,5,8,6)
-    r(gold,9,6,6,5)
-    s(white,12,8,3)
-    q(ink,4,6,12,0,20,6)
-    q(red,6,5,12,1,18,5)
-    r(ink,11,19,3,3)
-    r(blue,3,22,18,1)
-    r(aqua,2,21,6,1)
-    r(ice,17,20,5,1)
+    -- A tilted red stage light on a pivoting yoke.
+    q(gold,7,8,18,0,24,0,24,9,14,13)
+    q(cream,8,8,20,0,24,0,24,6,13,12)
+    q(white,10,10,23,0,24,0,24,2,13,12)
+    b(ink,2,19,17,5,2)
+    b(navy,3,20,15,3,1)
+    r(blue,4,20,13,1)
+    r(ice,5,20,6,1)
+    r(ink,8,14,5,7)
+    r(blue,9,15,3,5)
+    r(ice,9,17,1,3)
+    q(ink,0,12,9,3,19,13,11,21,6,21,0,15)
+    q(wine,1,12,9,5,17,13,10,20,6,20,1,15)
+    q(red,1,12,9,5,15,11,6,19,1,14)
+    q(coral,1,12,9,5,11,7,2,14)
+    q(ink,5,5,9,2,20,13,17,17)
+    q(orange,7,5,9,3,19,13,17,15)
+    q(white,8,4,9,3,19,13,18,14)
+    d(ink,10,15,4)
+    d(navy,10,15,3)
+    d(gold,10,15,2)
+    r(white,9,14,2,1)
+    s(cream,3,4,2)
+    s(white,21,10,2)
+    s(gold,21,17,1)
 end
 
 local M={}

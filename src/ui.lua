@@ -1,4 +1,5 @@
 local P = require('src.pixel')
+local L = require('src.locale')
 local Game = require('src.game')
 local Relics=require('src.relics')
 local Cores=require('src.cores')
@@ -23,13 +24,14 @@ local layout={
         button('lever',529,91,45,53)
     },
     table={button('close',436,45,24,23)},
-    settings={button('close',433,27,24,23),button('sound',342,126,98,25),
-        button('crt',342,157,98,25),button('full',342,188,98,25),
+    settings={button('close',433,23,24,23),button('sound',342,135,98,22),
+        button('crt',342,162,98,22),button('full',342,189,98,22),
         button('reset',199,231,116,28),button('mode',322,231,118,28),
-        button('rules',199,264,241,25),button('home',199,295,241,28)},
-    options={button('close',433,49,24,23),button('sound',342,153,98,26),
+        button('rules',199,264,241,25),button('home',199,295,241,28),
+        button('language',342,108,98,22)},
+    options={button('close',433,26,24,23),button('sound',342,153,98,26),
         button('crt',342,186,98,26),button('full',342,219,98,26),
-        button('back',213,264,214,30)},
+        button('back',213,272,214,30),button('language',342,56,98,26)},
     leave={button('cancel',208,194,104,30),button('exit',328,194,104,30)},
     confirm={button('cancel',208,194,104,30),button('fresh',328,194,104,30)}
 }
@@ -37,7 +39,7 @@ local layout={
 for i,rate in ipairs({1,2,4}) do
     for _,page in ipairs({'options','settings'}) do
         local buttons=layout[page]
-        buttons[#buttons+1]=button('rate'..rate,273+(i-1)*58,page=='options' and 93 or 68,53,30)
+        buttons[#buttons+1]=button('rate'..rate,273+(i-1)*58,page=='options' and 93 or 51,53,30)
     end
 end
 
@@ -141,14 +143,14 @@ local function keycap(x,y,w,label)
     b('091a29',x-w/2-1,y-9,w+2,20,3)
     b('729798',x-w/2,y-9,w,17,2)
     b('1a3844',x-w/2+1,y-8,w-2,15,2)
-    t(label,x,y-1,'e0f4e3')
+    t(label,x,y-1,'e0f4e3',1,nil,false,w-3)
 end
 
 function UI.top(a)
     local controls=layout.main
     local x,y,c=face(a,controls[1],'slate')
     book(x-23,y)
-    t(a.game.marble and '玩法' or a.game.voyage and '计分表' or '奖励表',x+10,y,white,1,ink)
+    t(a.game.marble and L('玩法','Rules') or a.game.voyage and L('计分表','Scoring') or L('奖励表','Payouts'),x+10,y,white,1,ink)
     x,y=face(a,controls[2],'slate')
     speaker(x,y,a.audio.muted)
     x,y=face(a,controls[3],'slate')
@@ -161,7 +163,7 @@ function UI.deck(a)
     local x,y,c
     UI.top(a)
     well(137,255,97,43)
-    t('余额',186,264,'adcece')
+    t(L('余额','Balance'),186,264,'adcece')
     local value=tostring(math.floor(a.display+0.5))
     local scale=#value<=5 and 2 or 1
     local shift=math.floor(P.font:getWidth(value)*scale/2)
@@ -169,7 +171,7 @@ function UI.deck(a)
     t(value,199,283,gold,scale,'8a3d27',true)
 
     well(281,254,54,44)
-    t('投注',308,264,'adcece')
+    t(L('投注','Bet'),308,264,'adcece')
     t(tostring(game.bet),308,283,white,2,'385779',true)
     for i=4,5 do
         x,y,c=face(a,controls[i],'blue')
@@ -183,29 +185,29 @@ function UI.deck(a)
 
     x,y,c=face(a,controls[6],'red')
     if game.spinning then
-        t('转动中',x,y,c,2,ink)
+        t(L('转动中','Spinning'),x,y,c,2,ink,false,110)
     elseif game.balance==0 then
-        t('再来一局',x,y,white,2,'9a2534',true)
+        t(L('再来一局','Retry'),x,y,white,2,'9a2534',true)
     else
         P.poly('9c2334',x-37,y-7,x-23,y+2,x-37,y+11)
         P.poly('ffdf56',x-37,y-10,x-23,y-1,x-37,y+8)
         P.poly('fff4af',x-37,y-10,x-23,y-1,x-35,y-5)
-        t('旋转',x+11,y-1,white,2,'9a2534',true)
+        t(L('旋转','Spin'),x+11,y-1,white,2,'9a2534',true)
     end
     if game.round==0 then
-        keycap(239,341,36,'空格')
-        t('旋转',277,341,'e2f7e8',1,ink)
+        keycap(239,341,36,L('空格','Space'))
+        t(L('旋转','Spin'),277,341,'e2f7e8',1,ink)
         keycap(321,341,20,'←')
         keycap(345,341,20,'→')
-        t('调整投注',388,341,'e2f7e8',1,ink)
+        t(L('调整投注','Bet'),388,341,'e2f7e8',1,ink)
     else
-        local status = '第 '..game.round..' 轮    '
-        if game.spinning then status=status..'转动中...'
+        local status = L('第 ','Spin ')..game.round..L(' 轮    ','    ')
+        if game.spinning then status=status..L('转动中...','Spinning...')
         elseif game.lastWin>0 then
-            status=status..(game.lastMultiplier==Game.pairPayout and '两枚相同' or '三枚相同')..
+            status=status..(game.lastMultiplier==Game.pairPayout and L('两枚相同','Pair') or L('三枚相同','Triple'))..
                 '   '..game.lastBet..' × '..game.lastMultiplier..' = '..game.lastWin
-        elseif game.balance==0 then status=status..'余额用完了，按空格重新开始'
-        else status=status..'本轮未中奖' end
+        elseif game.balance==0 then status=status..L('余额用完了，按空格重新开始','Out of coins. Press Space to restart.')
+        else status=status..L('本轮未中奖','No win') end
         local w=P.font:getWidth(status)+36
         b(ink,math.floor(320-w/2),330,w,22,6,0.82)
         t(status,320,341,game.lastWin>0 and gold or white,1,ink)
@@ -227,7 +229,7 @@ local function option(a,i,tone,label)
     local btn=layout[a.page][i]
     btn.page=a.page
     local x,y,c=face(a,btn,tone)
-    t(label,x,y,c,1,ink)
+    t(label,x,y,c,1,ink,false,btn.w-8)
 end
 
 -- A small, non-interactive notice for the equipment picked up en route.
@@ -240,8 +242,8 @@ function UI.notice(a,icons)
     b(info.color,x-93,y-21,186,44,5)
     b('15364d',x-91,y-19,182,40,4)
     P.blit(icons[id],x-64,y+1,Cores.info[id] and 0.88 or 1.4)
-    t('已装入',x+12,y-8,mint,1,ink)
-    t(info.name,x+12,y+8,white,1,ink,true)
+    t(L('已装入','Equipped'),x+12,y-8,mint,1,ink)
+    t(L.name(info),x+12,y+8,white,1,ink,true,100)
     P.spark(gold,x+69,y,3)
 end
 
@@ -250,16 +252,16 @@ function UI.popup(a,sprites)
     if page=='main' then return end
     if page=='table' then
         local run=a.game.voyage
-        panel(34,289,run and '计分表' or '奖励表')
+        panel(34,289,run and L('计分表','Scoring') or L('奖励表','Payouts'))
         option(a,1,'red','×')
         local layout=run and a.game.layout
-        local label=run and '每线三枚，各不相同得 4 分' or '只看中间一行，图案顺序不限'
-        if run and a.game.selected then label=Cores.board(a.game.core)..'   ·   三异 4 分' end
+        local label=run and L('每线三枚，各不相同得 4 分','3 per line. All different = 4 points.') or L('只看中间一行，图案顺序不限','Middle row only, in any order.')
+        if run and a.game.selected then label=Cores.board(a.game.core)..L('   ·   三异 4 分','   ·   All different = 4') end
         t(label,320,82,white)
         b('152639',187,95,266,32,4)
-        t('任意两枚相同',260,111,mint)
+        t(L('任意两枚相同','Any pair'),260,111,mint)
         t(run and tostring(Relics.pair) or '×'..Game.pairPayout,384,111,gold,2,ink,true)
-        t('三枚相同',320,143,white)
+        t(L('三枚相同','Triple'),320,143,white)
         for i=1,6 do
             local x=187+((i-1)%2)*135
             local y=156+math.floor((i-1)/2)*38
@@ -268,24 +270,24 @@ function UI.popup(a,sprites)
             for n=0,2 do P.blit(sprites[id],x+16+n*25,y+17,0.60) end
             t(run and tostring(Relics.triples[id]) or '×'..Game.payouts[id],x+102,y+17,gold,2,ink,true)
         end
-        local rule='每轮只结算最高一项'
+        local rule=L('每轮只结算最高一项','Only the highest win pays per spin.')
         if run then
-            if a.game.core=='cross' then rule='左上至右下、中行、左下至右上各算一线'
-            elseif a.game.core=='cascade' then rule='中行对子加上行，三同加上下两行'
-            elseif a.game.core=='orbit' then rule='123、234、341、412 各计一次，四同不翻倍'
-            elseif layout.cols==4 then rule='每行 123 和 234 相加，四枚相同行分翻倍'
-            elseif layout.rows==3 then rule='上下行取相邻格，三行计分后相加'
-            elseif layout.lock then rule='中排对子自动保留两列，下一转只转其余列'
-            else rule='每关自动增删转轮图案，改造保留整局' end
+            if a.game.core=='cross' then rule=L('左上至右下、中行、左下至右上各算一线','Both diagonals and the middle row score.')
+            elseif a.game.core=='cascade' then rule=L('中行对子加上行，三同加上下两行','Mid pair adds top. Triple adds both.')
+            elseif a.game.core=='orbit' then rule=L('123、234、341、412 各计一次，四同不翻倍','123, 234, 341, 412. No four-match bonus.')
+            elseif layout.cols==4 then rule=L('每行 123 和 234 相加，四枚相同行分翻倍','Add 123 and 234. Four alike double it.')
+            elseif layout.rows==3 then rule=L('上下行取相邻格，三行计分后相加','Score all three adjacent rows.')
+            elseif layout.lock then rule=L('中排对子自动保留两列，下一转只转其余列','A pair holds two reels for the next spin.')
+            else rule=L('每关自动增删转轮图案，改造保留整局','Reel edits last the whole run.') end
         end
-        t(run and '每线得分 = (基础分 + 加分) × 倍率' or '返还 = 投注 × 倍率，已含本轮投注',320,282,mint)
-        t(rule,320,301,'93b3bf')
+        t(run and L('每线得分 = (基础分 + 加分) × 倍率','Line = (Base + Bonus) × Multiplier') or L('返还 = 投注 × 倍率，已含本轮投注','Return = Bet × Multiplier, bet included'),320,282,mint)
+        t(rule,320,301,'93b3bf',1,nil,false,264)
     elseif page=='options' or page=='settings' then
         local title=page=='options'
-        panel(title and 38 or 16,title and 278 or 327,title and '游戏设置' or '游戏暂停')
+        panel(title and 16 or 10,title and 307 or 333,title and L('游戏设置','Settings') or L('游戏暂停','Paused'))
         option(a,1,'red','×')
-        local y=title and 93 or 68
-        t('游戏速度',226,y+13,gold,1,ink,true)
+        local y=title and 93 or 51
+        t(L('游戏速度','Speed'),226,y+13,gold,1,ink,true)
         local rows=layout[page]
         for i,rate in ipairs({1,2,4}) do
             local btn=rows[#rows-3+i]
@@ -293,36 +295,42 @@ function UI.popup(a,sprites)
             if active then b('ffdc64',btn.x-2,y-2,btn.w+4,34,5) end
             option(a,#rows-3+i,active and 'green' or 'slate',rate..'×')
         end
-        t(a.unsaved and '未能保存，本次设置仍然有效' or '仅加快停轮后的弹珠，计分规则不变',320,y+43,a.unsaved and 'ff9574' or mint)
+        local failed=a.unsaved or a.langUnsaved
+        t(failed and L('未能保存，本次设置仍然有效','Save failed. Settings apply this session.')
+            or L('仅加快停轮后的弹珠，计分规则不变','Ball speed only. Scoring stays the same.'),
+            320,y+43,failed and 'ff9574' or mint,1,nil,false,258)
+        local lang=title and 6 or 9
+        t(L('语言  [L]','Language  [L]'),234,rows[lang].y+11,white)
+        option(a,lang,'blue',L('English','中文'))
         local toggles={not a.audio.muted,a.crt,(love.window.getFullscreen())}
-        for i,label in ipairs({'音效','屏幕扫描线','全屏显示'}) do
+        for i,label in ipairs({L('音效','Sound'),L('屏幕扫描线','Scanlines'),L('全屏显示','Fullscreen')}) do
             local on=toggles[i]
             t(label,234,rows[i+1].y+11,white)
-            option(a,i+1,on and 'green' or 'slate',on and '开' or '关')
+            option(a,i+1,on and 'green' or 'slate',on and L('开','On') or L('关','Off'))
         end
         if title then
-            option(a,5,'blue','返回主菜单')
+            option(a,5,'blue',L('返回主菜单','Main Menu'))
         else
             r('365672',199,220,241,1)
-            option(a,5,'red','重新开始')
-            option(a,6,'blue',a.game.voyage and '切换经典模式' or '切换闯关模式')
-            if a.game.voyage then option(a,7,'slate',a.marble and '切换直计模式  [T]' or '切换弹珠模式  [T]') end
-            option(a,8,'green','返回主菜单')
+            option(a,5,'red',L('重新开始','Restart'))
+            option(a,6,'blue',a.game.voyage and L('切换经典模式','Classic Mode') or L('切换闯关模式','Challenge'))
+            if a.game.voyage then option(a,7,'slate',a.marble and L('切换直计模式  [T]','Direct Scoring  [T]') or L('切换弹珠模式  [T]','Pinball Mode  [T]')) end
+            option(a,8,'green',L('返回主菜单','Main Menu'))
         end
     elseif page=='leave' then
-        panel(111,138,'退出游戏')
-        t('退出后，本局进度将不会保留。',320,167,white)
-        option(a,1,'slate','取消')
-        option(a,2,'red','确认退出')
+        panel(111,138,L('退出游戏','Quit Game'))
+        t(L('退出后，本局进度将不会保留。','Quitting ends this run.'),320,167,white)
+        option(a,1,'slate',L('取消','Cancel'))
+        option(a,2,'red',L('确认退出','Quit'))
     elseif page=='confirm' then
         local changing=a.switch or a.changeRules
-        panel(111,138,changing and '切换模式' or '重新开始')
-        local label=a.game.voyage and '从第一关重新出发' or '恢复 100 枚金币'
-        if a.switch then label=a.game.voyage and '进入经典金币模式' or '进入六关挑战模式' end
-        if a.changeRules then label=a.marble and '切换到直计模式' or '切换到弹珠模式' end
-        t('将清空本局进度，'..label..'。',320,167,white)
-        option(a,1,'slate','取消')
-        option(a,2,'red',changing and '确认切换' or '确认重开')
+        panel(111,138,changing and L('切换模式','Switch Mode') or L('重新开始','Restart'))
+        local label=a.game.voyage and L('从第一关重新开始','start at Stage 1') or L('恢复 100 枚金币','reset to 100 coins')
+        if a.switch then label=a.game.voyage and L('进入经典金币模式','play Classic Mode') or L('进入六关挑战模式','play Challenge') end
+        if a.changeRules then label=a.marble and L('切换到直计模式','use Direct Scoring') or L('切换到弹珠模式','play Pinball Mode') end
+        t(L('将清空本局进度，','End this run and ')..label..L('。','?'),320,167,white)
+        option(a,1,'slate',L('取消','Cancel'))
+        option(a,2,'red',changing and L('确认切换','Switch') or L('确认重开','Restart'))
     end
 end
 

@@ -247,24 +247,41 @@ function draw.compass()
 end
 
 function draw.anchor()
-    q(ink,1,11, 8,14, 6,15, 10,17, 10,5, 14,5, 14,17, 18,15, 16,14, 23,11, 22,19, 20,18, 12,23, 4,18, 2,19)
-    q(steel,2,12, 6,14, 5,15, 11,19, 11,6, 13,6, 13,19, 19,15, 18,14, 22,12, 21,17, 20,16, 12,22, 4,16, 3,17)
-    q(sky,2,12, 6,14, 5,15, 11,19, 11,6, 12,6, 12,21, 4,15, 3,16)
-    q(ice,12,20, 19,15, 18,14, 22,12, 20,15)
-    d(ink,12,4,4)
-    d(sky,12,4,3)
-    d(ink,12,4,2)
-    r(white,11,1,2,1)
-    b(ink,4,7,16,4,1)
-    r(amber,5,8,14,2)
-    r(cream,6,8,11,1)
-    for y=11,15,2 do
-        r(wine,9,y,6,2)
-        r(coral,9,y+1,3,1)
-        r(red,12,y,3,1)
+    -- Two identical glass balls held between sliding steel jaws.
+    b(ink,1,3,22,6,2)
+    b(steel,2,4,20,4,1)
+    r(ice,3,4,18,1)
+    r(sky,3,5,18,1)
+    for x=6,18,3 do r(ink,x,6,1,2) end
+    b(ink,8,1,8,8,2)
+    b(copper,9,2,6,6,1)
+    b(gold,9,2,6,4,1)
+    r(cream,10,2,4,1)
+    r(ink,10,4,4,1)
+    for _,x in ipairs({0,19}) do
+        local inner=x==0 and 3 or 17
+        b(ink,x,5,5,15,1)
+        r(steel,x+1,6,3,13)
+        r(sky,x+1,6,2,11)
+        r(ice,x==0 and 1 or 22,9,1,7)
+        for _,y in ipairs({7,18}) do
+            b(ink,inner-1,y-1,6,5,1)
+            r(steel,inner,y,4,3)
+            r(sky,inner,y,4,2)
+            r(ice,inner,y,4,1)
+        end
+        d(ink,x+2,7,2)
+        d(gold,x+2,7,1)
+        r(white,x+1,6,1,1)
     end
-    r(white,3,13,2,1)
-    r(ice,11,17,1,2)
+    for _,x in ipairs({7,16}) do
+        d(ink,x,14,5)
+        d(wine,x,14,4)
+        d(red,x,13,3)
+        d(coral,x-1,12,2)
+        r(white,x-2,11,2,2)
+        r('ff9882',x+1,16,2,1)
+    end
 end
 
 function draw.pearl()

@@ -1,6 +1,7 @@
 -- Top drums and lower pegboard share the same centreline. Each side rail
 -- owns both its painted controls and its pointer hit boxes.
 local P=require('src.pixel')
+local L=require('src.locale')
 local UI=require('src.ui')
 local M=require('src.marbles')
 local R=require('src.relics')
@@ -74,8 +75,8 @@ local function island(u,islands)
     frame(6,5,141,85,'75acb8')
     b(ink,10,9,132,46,4)
     P.blit(islands[u.stage],45,32,.76)
-    t('第 '..u.stage..' 关',109,19,dim,1,ink)
-    t(u.islands[u.stage],109,34,gold,1,ink,true)
+    t(L('第 '..u.stage..' 关','Stage '..u.stage),109,19,dim,1,ink)
+    t(L.island(u.stage),109,34,gold,1,ink,true,60)
     for i=1,6 do
         local x=84+i*7
         d(i==u.stage and gold or i<u.stage and mint or '44607a',x,47,2)
@@ -121,7 +122,7 @@ local function socket(a,icons,i,slot)
         P.blit(icons[id],x,y,i==1 and .8 or i<=3 and 1.31 or 1.08)
         if on then P.spark(white,x+12,y-13,3+floor(1.3*math.sin(a.time*5))) end
     elseif i<=3 then
-        t((i-1)*2 ..'关',x,y,'d4b787',1,ink)
+        t(L((i-1)*2 ..'关','St. '..(i-1)*2),x,y,'d4b787',1,ink)
     else
         q('426177',x,y-6,x+6,y,x,y+6,x-6,y)
         q('192d43',x,y-3,x+3,y,x,y+3,x-3,y)
@@ -136,20 +137,25 @@ local function inventory(a,icons)
     b(color,11,102,131,34,4)
     b('221c3a',12,103,129,32,4)
     P.blit(icons[u.core],32,119,.76)
-    t(core.name,92,118,color,1,ink,true)
-    heading('装备',147,#u.modules+1,3,gold)
-    heading('道具',208,#u.items,u.slots,mint)
+    if u.core=='standard' and u.unlocked==0 then
+        t(L.name(core),93,112,color,1,ink,true,84)
+        t(L('首通解锁四轴','Win for Quad'),93,126,gold,1,ink,nil,84)
+    else
+        t(L.name(core)..L('',' Core'),92,118,color,1,ink,true,82)
+    end
+    heading(L('装备','Gear'),147,#u.modules+1,3,gold)
+    heading(L('道具','Items'),208,#u.items,u.slots,mint)
     for i,slot in ipairs(slots) do socket(a,icons,i,slot) end
     if u.trial then
         local active=u.drop and u.drop.triggers[u.trial]
         b(a.hover=='trialInfo' and white or active and gold or mint,46,198,52,20,3)
         b(ink,47,199,50,18,3)
-        t('试用',61,208,mint,1,ink,true)
+        t(L('试用','Trial'),61,208,mint,1,ink,true,26)
         P.blit(icons[u.trial],85,208,.76)
     end
     local used=F.count(u.fusion)
     b(ink,32,301,89,16,3)
-    t('融合  '..used..' / '..F.limit,76,309,used==F.limit and gold or mint,1,ink,true)
+    t(L('融合  ','Fusion  ')..used..' / '..F.limit,76,309,used==F.limit and gold or mint,1,ink,true)
     frame(6,317,141,36,'496e81')
     Orbs.tray(a)
 end
@@ -159,16 +165,18 @@ function V.tooltip(a)
     if Orbs.tooltip(a,320,(a.hover or ''):match('^bond') and 289 or 148,frame) then return end
     local info,name,y,empty
     if a.hover=='trialInfo' and u.trial then
-        info,name,y=R.info[u.trial],'本关试用',208
+        info,name,y=R.info[u.trial],L('本关试用','Trial'),208
     elseif a.hover=='coreInfo' then
-        info,name,y=Cores.info[u.core],'本局机芯',119
+        info,name,y=Cores.info[u.core],L('本局机芯','Core'),119
     else
         for i,slot in ipairs(slots) do
             if a.hover==slot.id then
                 info=R.info[owned(u,i)]
-                name=i==1 and '起始装备' or i<=3 and '船坞装备' or info and '图案道具' or '道具'
-                if info and info.kind=='board' then name='弹珠道具' end
-                empty=i<=3 and '第 '..(i-1)*2 ..' 关后挑选装备' or '关中补给或过关时任选一件'
+                name=i==1 and L('起始装备','Starter Gear') or i<=3 and L('进阶装备','Pro Gear')
+                    or info and L('图案道具','Reel Item') or L('道具','Item')
+                if info and info.kind=='board' then name=L('弹珠道具','Pinball Item') end
+                empty=i<=3 and L('第 '..(i-1)*2 ..' 关后挑选装备','Pick Gear after Stage '..(i-1)*2)
+                    or L('关中补给或过关时任选一件','Pick mid-Stage or on clear')
                 y=slot.y
                 break
             end
@@ -177,17 +185,21 @@ function V.tooltip(a)
     if not y then return end
     local color=info and info.color or gold
     local x=244
-    local extra=info and u.modNotes and u.modNotes[info.id]
-    if info and info.id=='sextant' and u.result then
+    local extra=info and u.modNotes and L.modNote(u,info.id)
+    if a.hover=='coreInfo' and u.core=='standard' and u.unlocked==0 then
+        extra=L('首次打通六关解锁四轴机芯','Clear 6 stages for Quad')
+    elseif info and info.id=='sextant' and u.result then
         local line=u.result.lines and u.result.lines[1] or u.result
-        extra=line.targetNote
+        extra=line.targetNote and L('本转 ','This Spin  ')..L.note(line.targetNote)
+    elseif extra then
+        extra=L('本关 ','This Stage  ')..extra
     end
     frame(x-94,y-36,188,extra and 90 or 72,color)
     q(color,x-94,y-6,x-102,y,x-94,y+6)
-    t(name..(info and '  ·  '..info.name or '槽'),x,y-21,color,1,ink,true)
-    t(info and M.description(u,info,1) or empty,x,y+1,white)
-    t(info and M.description(u,info,2) or '点击查看图鉴',x,y+19,dim)
-    if extra then t((info.id=='sextant' and '本转 ' or '本关 ')..extra,x,y+37,mint) end
+    t(name..(info and L('  ·  ',' · ')..L.name(info) or L('槽',' Slot')),x,y-21,color,1,ink,true,176)
+    t(info and M.description(u,info,1) or empty,x,y+1,white,1,nil,nil,176)
+    t(info and M.description(u,info,2) or L('点击查看图鉴','Click to open the guide'),x,y+19,dim,1,nil,nil,176)
+    if extra then t(extra,x,y+37,mint,1,nil,nil,176) end
 end
 
 local function readout(a)
@@ -195,13 +207,13 @@ local function readout(a)
         local x,y=UI.face(a,btn,'slate')
         if btn.id=='sound' then UI.speaker(x,y,a.audio.muted)
         elseif btn.id=='settings' then UI.gear(x,y)
-        else t(btn.id=='table' and '玩法' or '图鉴',x,y,white,1,ink,true) end
+        else t(btn.id=='table' and L('玩法','Rules') or L('图鉴','Guide'),x,y,white,1,ink,true) end
     end
     local u=a.game
     frame(493,37,141,53,'678d98')
     b(ink,497,41,133,45,4)
     local upcoming=u.supply and u.phase=='ready' and u.spins==1
-    t(upcoming and '下转补给' or '剩余转数',530,52,upcoming and mint or dim,1,ink)
+    t(upcoming and L('下转补给','Loot next') or L('剩余转数','Spins left'),530,52,upcoming and mint or dim,1,ink)
     t((u.maxSpins-u.spins)..' / '..u.maxSpins,598,52,gold,1,ink,true)
     for i=1,u.maxSpins do
         local x=501+floor(127*(i-1)/u.maxSpins)
@@ -213,28 +225,29 @@ local function readout(a)
             r('fffaa8',x+1,61,w-2,1)
         end
     end
+    local base=u.layout.cols*u.layout.rows
     if u.spinning then
-        t('停轮自动出球',563,76,gold,1,ink,true)
+        t(L('每格一球  ·  同色加球','One each + matches'),563,76,gold,1,ink,true)
     elseif u.supply and u.phase=='ready' and not u.result and not a.previous then
-        local kind=u.supply=='reward' and '道具' or u.supply=='trial' and '试用' or '融合'
-        t('关中补给 · '..kind,563,76,mint,1,ink)
+        local kind=u.supply=='reward' and L('道具','Item') or u.supply=='trial' and L('试用','Trial') or L('融合','Fusion')
+        t(L('关中补给 · ','Supply · ')..kind,563,76,mint,1,ink)
     elseif u.batch and u.result then
-        local seen,n={},0
-        for _,ball in ipairs(u.batch) do
-            if not seen[ball.symbol] then
-                P.blit(Orbs.small(ball),506+8*n,76,1)
-                seen[ball.symbol],n=true,n+1
-            end
-        end
-        local countX=math.max(541,514+n*8)
+        -- The queue grows on a fork. All extras, including copies and
+        -- children, must agree with the live count on the lever panel.
+        local total=#u.batch
+        local count=total>base and base..'+'..(total-base)..'='..total or tostring(base)
+        count=count..L(' 颗',' balls')
+        local w=math.max(62,P.font:getWidth(count))
+        t(count,501+w/2,76,mint,1,ink,true)
         local energy=M.energy(u.batch)
-        t('×'..#u.batch,countX,76,mint,1,ink,true)
-        t('能量'..(energy>=1000 and '' or ' ')..energy,math.max(591,countX+40),76,a.hover=='receipt' and white or gold,1,ink,true)
+        local label=L('能量 ','Energy ')..energy
+        local space=122-w
+        if P.font:getWidth(label)>space then label=L('能量','E ')..energy end
+        t(label,627-space/2,76,a.hover=='receipt' and white or gold,1,ink,true,space)
     elseif a.previous and u.autoNote then
-        t(u.autoNote,563,76,mint,1,ink)
+        t(L.autoNote(u),563,76,mint,1,ink,nil,126)
     else
-        local count=u.core=='cascade' and '1~3' or u.core=='orbit' and 4 or (u.layout.cols-2)*u.layout.rows
-        t(u.layout.cols..' 列转轮  ·  '..count..' 线',563,76,mint,1,ink)
+        t(L('基础 '..base..' 颗  ·  同色加球',base..' base + match bonus'),563,76,mint,1,ink)
     end
 end
 
@@ -248,15 +261,16 @@ local function status(a)
             b(ink,497,321,133,28,3)
             if a.fused then
                 local from,to=a.fused.from,a.fused.to
-                t(F.colors[from]..'色也算'..F.colors[to]..'色',563,328,M.types[to].color,1,ink,true)
-                t(M.types[from].name..' → '..M.types[to].name,563,342,white)
+                t(L(F.colors[from]..'色也算'..F.colors[to]..'色',L.color(from)..' counts as '..L.color(to)),
+                    563,328,M.types[to].color,1,ink,true,126)
+                t(L.ball(from)..' → '..L.ball(to),563,342,white)
             elseif a.prize then
                 local info=R.info[a.prize.id]
-                t(u.trial==info.id and '本关试用' or '已装入',563,328,mint,1,ink)
-                t(info.name,563,342,info.color,1,ink,true)
+                t(u.trial==info.id and L('本关试用','Trial this Stage') or L('已装入','Equipped'),563,328,mint,1,ink)
+                t(L.name(info),563,342,info.color,1,ink,true)
             else
-                t('自动改造'..(#u.changes>1 and ' · 共 '..#u.changes..' 处' or ''),563,328,dim)
-                t(u.autoNote,563,342,mint,1,ink,true)
+                t(L('自动改造','Auto-upgrade')..(#u.changes>1 and L(' · 共 '..#u.changes..' 处',' ×'..#u.changes) or ''),563,328,dim)
+                t(L.autoNote(u),563,342,mint,1,ink,true,126)
             end
         else
             P.blit(Sign.sign,563,337,0.49)
@@ -266,14 +280,14 @@ local function status(a)
     frame(493,317,141,36,hot and white or '608993')
     b(hot and '234357' or ink,497,321,133,28,3)
     if u.phase=='drop' then
-        local message=a.hittime<1.25 and R.notice(u.result)
-        if message and P.font:getWidth(message)>129 then message=message:gsub(' ','') end
-        t(message or '碰撞 '..u.drop.hits..' 次',563,328,mint,1,ink)
-        t('+'..u.drop.total..' 分',563,342,gold,1,ink,true)
+        local message=a.hittime<1.25 and L.notice(u.result)
+        if message and not L.en() and P.font:getWidth(message)>129 then message=message:gsub(' ','') end
+        t(message or L('碰撞 '..u.drop.hits..' 次','Hits  '..u.drop.hits),563,328,mint,1,ink,nil,126)
+        t('+'..u.drop.total..L(' 分',' pts'),563,342,gold,1,ink,true)
     else
-        t(u.drop and '本转得分' or '上关末转',530,328,dim)
-        t('明细 [B]',597,328,hot and white or mint)
-        t('+'..last.total..' 分',563,342,gold,1,ink,true)
+        t(u.drop and L('本转得分','This Spin') or L('上关末转','Last Spin'),530,328,dim)
+        t(L('明细 [B]','Stats [B]'),597,328,hot and white or mint)
+        t('+'..last.total..L(' 分',' pts'),563,342,gold,1,ink,true)
     end
 end
 
@@ -288,43 +302,63 @@ function V.draw(a,sprites,pull,icons,islands)
     status(a)
 end
 
+local pins={'银钉','金钉','弹力鼓'}
+local pinsEn={'Silver Peg','Gold Peg','Bumper'}
+local function pinName(i) return L(pins[i],pinsEn[i]) end
+
 function V.rules(u)
     r('051322',0,0,640,360,0.9)
     frame(21,10,598,335,'efbd65')
     local faces=Orbs.faces()
-    t('弹珠出球规则',180,36,gold,2,ink,true)
-    local rules={
-        quad='左右各算三枚  ·  四同让本行能量翻倍',grid='上中下三行分别出球',
-        lock='中排对子自动保留，下一转只换其余列',cross='两条斜线和中行分别出球，中心格共用',
-        cascade='中行对子追加上行，三同追加上下行',orbit='四轮首尾相连，各出一组球，四同不翻倍'
-    }
-    t(rules[u.core] or '每条线单独出球',180,60,white)
+    t(L('弹珠出球规则','How balls drop'),180,32,gold,2,ink,true)
+    local base=u.layout.cols*u.layout.rows
+    t(L('每格一球，基础 '..base..' 颗  ·  每条线单独加球',
+        base..' balls, one per cell. Each line can add more.'),180,54,white,1,nil,nil,290)
     local demos={{1,4,5},{3,2,3},{6,6,6}}
+    local labels=L({'三异','对子 +1','三同 +2'},{'No match','Pair +1','Triple +2'})
     for i,row in ipairs(demos) do
-        local y=87+(i-1)*38
-        b(ink,34,y-18,292,35,4)
+        local y=80+(i-1)*37
+        b(ink,34,y-17,292,34,4)
         for j,id in ipairs(row) do
-            P.blit(faces[id],30+j*28,y,0.61)
+            P.blit(faces[id],50+(j-1)*22,y,.47)
+            P.blit(faces[id],190+(j-1)*21,y,.45)
         end
-        t(({'取中间','取对子','出三颗'})[i],166,y,white)
-        t('→',206,y,mint,1,ink,true)
-        local id=i==1 and row[2] or row[1]
-        for k=1,i do P.blit(faces[id],266+(k-(i+1)/2)*24,y,.50) end
+        t(labels[i],136,y,i==1 and white or gold,1,nil,nil,54)
+        t('→',171,y,mint,1,ink,true)
+        if i>1 then
+            local w=(i-1)*21+3
+            b(gold,243,y-12,w,25,4)
+            b('583637',244,y-11,w-2,23,3)
+            for j=1,i-1 do P.blit(faces[row[1]],255+(j-1)*21,y,.45) end
+        end
+        t('×'..(i+2),306,y,mint,1,ink,true)
     end
-    t('能量均分给本线弹珠  ·  每颗独立结算',180,198,white)
+    local rules={
+        standard=L('中排三颗算一线，停轮后全部发射','All three middle balls drop when reels stop.'),
+        quad=L('算 123、234 两线，四同能量翻倍','Lines 123 and 234. Match 4 for double Energy.'),
+        grid=L('上中下三行各算一线，分别加球','Each row awards its own bonus balls.'),
+        lock=L('对子会自动锁定两列，保留到下一转','A pair locks both reels for the next spin.'),
+        cross=L('中行与两条斜线加球，线外每球 4 能量','Mid row + diagonals. Other cells get 4 Energy.'),
+        cascade=L('中排对子加算上行，三同加算上下行，其余球 4 能量','Pair adds top, triple both. Other cells get 4.'),
+        orbit=L('四轮首尾相接算四线，四同不翻倍','4 looping lines. Matching 4 gives no doubling.')
+    }
+    t(rules[u.core],180,184,white,1,nil,nil,290)
+    t(L('每球获得整条线的能量，共用格取最高值',
+        'Full Energy per ball. Shared cells use the max.'),180,202,mint,1,nil,nil,290)
     for i,key in ipairs({'peg','lit','bumper'}) do
         local x=85+(i-1)*94
         P.blit(Table.art[key],x-34,220,key=='bumper' and 1 or 1.75)
-        t(({'银钉','金钉','弹力鼓'})[i]..' +'..(M.pins[key]*10)..'%',x+9,220,gold,1,ink,true)
+        local label=L(pins[i],({'Silver','Gold','Bumper'})[i])
+        t(label..' +'..(M.pins[key]*10)..'%',x+9,220,gold,1,ink,true,68)
     end
     b(ink,33,239,294,26,3)
-    t('能量 × (100% + 碰撞增幅) × 落槽倍率',180,252,mint,1,ink,true)
-    t('空格拉杆  ·  停轮后从移动出口自动发射',180,284,white)
-    t('能量明细 [V]    落袋明细 [B]',180,304,dim)
-    t('点击任意位置或按 Esc 返回',180,325,gold,1,ink)
+    t(L('能量 × (100% + 碰撞增幅) × 落槽倍率','Energy × (100% + hit bonus) × Bin multiplier'),180,252,mint,1,ink,true)
+    t(L('空格拉杆  ·  停轮后从移动出口自动发射','Space to Spin. Balls drop when reels stop.'),180,284,white)
+    t(L('能量明细 [V]    落袋明细 [B]','Energy details [V]    Ball stats [B]'),180,304,dim)
+    t(L('点击任意位置或按 Esc 返回','Click anywhere or press Esc to return'),180,325,gold,1,ink)
     r('547789',337,24,1,304)
-    t('本局融合  '..F.count(u.fusion)..' / '..F.limit,478,36,gold,2,ink,true)
-    t('每局限 '..F.limit..' 次，选定后不可更换',478,60,white)
+    t(L('本局融合  ','Fusions  ')..F.count(u.fusion)..' / '..F.limit,478,36,gold,2,ink,true)
+    t(L('每局限 '..F.limit..' 次，选定后不可更换','Limit '..F.limit..' per run. Choices are final.'),478,60,white)
     local fused=Orbs.faces(u.fusion)
     for id,info in ipairs(M.types) do
         local y=84+(id-1)*31
@@ -332,38 +366,47 @@ function V.rules(u)
         local other=M.types[to]
         b(ink,348,y-14,259,29,4)
         P.blit(fused[id],365,y,.56)
-        t(info.name,400,y,info.color,1,ink,true)
+        t(L.ball(id),400,y,info.color,1,ink,true,42)
         if other then
             t('→',427,y,gold,1,ink)
             P.blit(faces[to],447,y,.51)
-            t(other.name,479,y,other.color,1,ink,true)
-            t(other.rule,551,y,white)
+            t(L.ball(to),479,y,other.color,1,ink,true,38)
+            t(L.rule(to),551,y,white,1,nil,nil,96)
         else
-            t(F.full(u.fusion) and '单色' or '待融合',462,y,dim)
-            t(info.rule,551,y,dim)
+            t(F.full(u.fusion) and L('单色','Single') or L('待融合','Unfused'),462,y,dim)
+            t(L.rule(id),551,y,dim,1,nil,nil,96)
         end
     end
-    t('融合后可配对、触发道具并获得球技',478,265,mint)
-    t('单向生效，颜色不会继续传递',478,282,dim)
-    t('进度过半或满 2 转，未过关领补给',478,305,gold)
-    t('奇数关选道具  ·  偶数关融合或试用',478,323,white)
+    t(L('融合后可配对、触发道具并获得球技','Match, trigger Items and use both skills.'),478,265,mint)
+    t(L('单向生效，颜色不会继续传递','Fusion is one-way. Colors never chain.'),478,282,dim)
+    t(L('进度过半或满 2 转，未过关领补给','Supply at 50% or 2 Spins if still playing.'),478,305,gold)
+    t(L('奇数关选道具  ·  偶数关融合或试用','Odd Stages · Item   Even · Fusion/Trial'),478,323,white)
 end
 
 function V.report(u,icons)
     r('051322',0,0,640,360,0.88)
     frame(38,18,564,320,'efbd65')
-    t('落袋明细   +'..u.drop.total,320,45,gold,2,ink,true)
+    t(L('落袋明细   +','Ball stats   +')..u.drop.total,320,45,gold,2,ink,true,265)
     local devices=u.drop.sim.rules
     local size=#u.drop.records
     local mirror=u.drop.triggers.mirror
-    if next(devices) then t('底栏显示触发次数',523,45,dim) end
+    local bonus,items=0,0
+    for _,rec in ipairs(u.drop.records) do
+        if rec.bonus then bonus=bonus+1
+        elseif rec.child or rec.copy then items=items+1 end
+    end
+    local base=size-bonus-items
+    t(L('转轮 '..base..'  ·  同色 +'..bonus,base..' base · +'..bonus..' match'),116,36,mint,1,nil,nil,130)
+    t(L('道具 +'..items..'  ·  共 '..size..' 颗','Items +'..items..' · '..size..' balls'),116,53,white,1,nil,nil,130)
+    if size>16 then t(L('总能量 ','Energy ')..M.energy(u.batch),523,36,gold,1,nil,nil,130) end
+    if next(devices) then t(L('底栏显示触发次数','Trigger counts below'),523,size>16 and 53 or 45,dim) end
     for col=0,1 do
         local xx=51+col*275
         if col==0 or size>9 then
-            t('能量',xx+51,74,mint)
-            t('撞后倍率',xx+111,74,mint)
-            t('落槽倍率',xx+171,74,mint)
-            t(mirror and '得分+镜像' or '得分',xx+232,74,mint)
+            t(L('能量','Energy'),xx+51,74,mint)
+            t(L('撞后倍率','Hits'),xx+111,74,mint)
+            t(L('落槽倍率','Bin'),xx+171,74,mint)
+            t(mirror and L('得分+镜像','Pts+Mirror') or L('得分','Score'),xx+232,74,mint)
         end
     end
     local perColumn=size>9 and math.ceil(size/2) or 9
@@ -372,42 +415,46 @@ function V.report(u,icons)
         local y=95+(i-1)%perColumn*23
         b(i%2==0 and '1b3549' or ink,x,y-10,263,21,2)
         P.blit(Orbs.small(rec),x+15,y,1.45)
-        if rec.child then t('分',x+30,y,mint)
-        elseif rec.copy then t('+',x+30,y,mint,1,ink,true) end
-        t(tostring(rec.charge),x+51,y,white)
+        if rec.child then t(L('分','S'),x+30,y,mint)
+        elseif rec.copy then t(L('双','T'),x+30,y,mint)
+        elseif rec.bonus then t('+',x+30,y,gold,1,ink,true) end
+        t(tostring(rec.charge),x+53,y,white,1,nil,nil,32)
         t(('×%.1f'):format(rec.boost/10),x+113,y,mint)
         t('×'..rec.multiplier,x+171,y,white)
         local text=rec.mirrorPoints and (rec.points-rec.mirrorPoints)..'+'..rec.mirrorPoints or '+'..rec.points
-        t(text,x+230,y,gold,1,ink,true)
+        t(text,x+230,y,gold,1,ink,true,64)
     end
     local specials={}
     local mirrors=0
     for _,rec in ipairs(u.drop.records) do mirrors=mirrors+(rec.mirrorPoints or 0) end
     for i,event in ipairs({'fork','nova','mirror'}) do
         local n=u.drop.triggers[event]
-        if n then specials[#specials+1]=i==3 and '镜像 +'..mirrors or (i==1 and '分裂 ' or '星爆 ')..n..' 次' end
+        if n then
+            specials[#specials+1]=i==3 and L('镜像 +','Mirror +')..mirrors
+                or (i==1 and L('分裂 ','Split ') or L('星爆 ','Starburst '))..n..L(' 次','')
+        end
     end
     if size<=9 then
         b('142c40',331,85,251,203,5)
-        t('碰撞记录',456,111,mint,1,ink,true)
+        t(L('碰撞记录','Hit totals'),456,111,mint,1,ink,true)
         for i,key in ipairs({'peg','lit','bumper'}) do
             P.blit(Table.art[key],398,121+i*27,key=='bumper' and 1 or 1.75)
-            t(({'银钉','金钉','弹力鼓'})[i]..'   '..u.drop.hitsByKind[key]..' 次',470,121+i*27,white)
+            t(pinName(i)..'   '..u.drop.hitsByKind[key]..L(' 次',''),470,121+i*27,white)
         end
-        t('总能量  '..M.energy(u.batch),456,241,gold,1,ink)
-        t(#specials>0 and table.concat(specials,' · ') or '逐球取整后相加',456,263,dim)
+        t(L('总能量  ','Total Energy  ')..M.energy(u.batch),456,241,gold,1,ink)
+        t(#specials>0 and table.concat(specials,' · ') or L('逐球取整后相加','Each ball is rounded before adding.'),456,263,dim,1,nil,nil,242)
     elseif perColumn<9 then
         local h=203-23*perColumn
         local y=290-floor(h/2)
         b('142c40',51,290-h,538,h,4)
-        t('总能量  '..M.energy(u.batch),121,y,gold,1,ink)
+        t(L('总能量  ','Total Energy  ')..M.energy(u.batch),121,y,gold,1,ink)
         if #specials>0 then
             t(table.concat(specials,'   ·   '),390,y,mint)
         else
             for i,key in ipairs({'peg','lit','bumper'}) do
                 local x=121+i*132
                 P.blit(Table.art[key],x-45,y,key=='bumper' and 1 or 1.75)
-                t(({'银钉','金钉','弹力鼓'})[i]..' '..u.drop.hitsByKind[key]..' 次',x+7,y,white)
+                t(pinName(i)..' '..u.drop.hitsByKind[key]..L(' 次',''),x+7,y,white)
             end
         end
     end
@@ -416,7 +463,7 @@ function V.report(u,icons)
         if devices[id] then equipped[#equipped+1]=id end
     end
     if u.trial and devices[u.trial] then equipped[#equipped+1]=u.trial end
-    local step=#equipped<=5 and 91 or math.floor(540/#equipped)
+    local step=#equipped<=5 and floor(455/math.max(3,#equipped)) or floor(540/#equipped)
     for index,id in ipairs(equipped) do
         local info=R.info[id]
         local x=50+(index-1)*step
@@ -424,11 +471,11 @@ function V.report(u,icons)
         if id==u.trial then b(mint,x-1,300,step,27,3) end
         b(ink,x,301,step-2,25,3)
         P.blit(icons[id],x+11,313,0.76)
-        local label=step<90 and '× '..n or info.name..' '..n
-        t(label,x+step/2+9,313,n>0 and info.color or dim)
+        local label=step<90 and '× '..n or L.name(info)..' '..n
+        t(label,x+step/2+9,313,n>0 and info.color or dim,1,nil,nil,step-25)
     end
-    if #equipped==0 then t('点击或按 Esc 返回',320,314,dim)
-    elseif #equipped<=5 then t('[Esc] 返回',551,313,dim) end
+    if #equipped==0 then t(L('点击或按 Esc 返回','Click or press Esc to return'),320,314,dim)
+    elseif #equipped<=5 then t(L('[Esc] 返回','Back [Esc]'),551,313,dim) end
 end
 
 return V

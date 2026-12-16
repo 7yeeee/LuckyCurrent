@@ -90,7 +90,7 @@ assert(clear.phase=='fusion' and clear:pick(2) and F.full(clear.fusion) and clea
 -- Play all six supplies and every separate post-stage choice. Nothing
 -- about a mid-stage choice may reset the machine or re-score the volley.
 for core=1,3 do
-    local u=Run.new(rng,rng,true)
+    local u=Run.new(rng,rng,true,3)
     assert(Auto.start(u,1,core) and u.slots==8)
     local displayed={}
     local function fresh()
@@ -150,13 +150,13 @@ for core=1,3 do
     assert(table.concat(u.fusion)=='000000' and #u.items==0 and not u.mid and not u.trial)
 end
 
-local direct=Run.new(first,first,false)
+local direct=Run.new(first,first,false,3)
 assert(Auto.start(direct,1,3) and direct.slots==5)
 direct.target=1e8
 for i=1,3 do shot(direct,i) end
 assert(direct.phase=='ready' and not direct.mid)
 
-local held=Run.new(first,first,true)
+local held=Run.new(first,first,true,3)
 assert(held:setCore('lock') and held:choose(1))
 held.spins,held.symbols,held.fusion[6]=1,{6,4,2},4
 assert(Auto.hold(held) and held.locked[1] and held.locked[2])

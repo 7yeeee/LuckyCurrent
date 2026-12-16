@@ -5,7 +5,7 @@ local Reels=require('src.reels')
 
 local function first() return 1 end
 local function start(core)
-    local u=Run.new(first,first)
+    local u=Run.new(first,first,false,3)
     assert(u.phase=='outfit' and u.core=='standard')
     assert(u:setCore(core) and u.phase=='outfit' and u.core==core)
     assert(u:choose(1) and u.phase=='ready' and u.core==core)

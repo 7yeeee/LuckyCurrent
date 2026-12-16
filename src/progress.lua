@@ -6,11 +6,9 @@ local file='unlocked-cores.txt'
 
 function Progress.load(fs)
     local last=fs.read(file,32)
-    local count=Cores.initial
-    for i=Cores.initial+1,Cores.playable do
-        if Cores.order[i]==last then count=i end
-    end
-    return {storage=fs,unlocked=count}
+    -- Reading the last unlocked ID also preserves the old bundled reward:
+    -- an existing "lock" record still grants the first three machines.
+    return {storage=fs,unlocked=Cores.unlockAt[last] or 0}
 end
 
 function Progress.save(p)

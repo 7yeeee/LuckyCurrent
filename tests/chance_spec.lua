@@ -104,7 +104,7 @@ end
 -- In particular, the parrot should never monopolize all free cells and
 -- silently cancel a later barrel, stamp or chart at the 12-cell ceiling.
 for _,id in ipairs({'barrel','stamp','chart','spyglass'}) do
-    local u=Run.new(first,first)
+    local u=Run.new(first,first,false,3)
     u.starters[1]='parrot'
     assert(Auto.start(u,1,1) and u.autoNote:find('鹦鹉'))
     u.modules={'gearbox',id}
@@ -135,7 +135,7 @@ for seed=1,36 do
         state=state*48271%2147483647
         return 1+math.floor(state*n/2147483647)
     end
-    local u=Run.new(draw,draw,seed%2==1)
+    local u=Run.new(draw,draw,seed%2==1,3)
     assert(u:dealStarters() and not u:dealStarters())
     local visited={}
     local function fresh(ids)

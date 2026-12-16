@@ -1,5 +1,6 @@
 -- One six-island run. Display, sounds and input never decide the score.
 local Relics = require('src.relics')
+local L=require('src.locale')
 local Strips = require('src.strips')
 local Cores = require('src.cores')
 local Marbles = require('src.marbles')
@@ -7,7 +8,7 @@ local Fusion = require('src.fusion')
 local Chance = require('src.chance')
 local Run = {}
 Run.__index=Run
-Run.islands={'晴湾港','珊瑚礁','白帆岛','落日湾','星灯港','月潮岛'}
+Run.islands={'樱桃街','柠檬园','金铃塔','钻石城','星光厅','红七宫'}
 Run.targets=Cores.layouts.standard.targets
 Run.maxSpins=6
 Run.docks={[2]=1,[4]=2}
@@ -15,7 +16,7 @@ Run.voyage=true
 
 function Run.new(rng,lootRng,marble,unlocked)
     local self=setmetatable({marble=marble==true,rng=rng or love.math.random,lootRng=lootRng or love.math.random},Run)
-    self.unlocked=unlocked or Cores.initial
+    self.unlocked=unlocked or 0
     self:reset()
     return self
 end
@@ -106,13 +107,7 @@ end
 
 function Run:setCore(core)
     if self.phase~='outfit' or not Cores.info[core] then return false end
-    if core~='standard' then
-        local available=false
-        for i=1,self.unlocked do
-            if Cores.order[i]==core then available=true break end
-        end
-        if not available then return false end
-    end
+    if core~='standard' and Cores.unlockAt[core]>self.unlocked then return false end
     configure(self,core)
     self.target,self.selected=self.targets[1],true
     return true
@@ -141,9 +136,9 @@ function Run:choose(index)
 end
 
 function Run:previewEdit(column,slot,op,symbol)
-    if self.phase~='ready' then return nil,'请在旋转前改造' end
-    if self.locked[column] then return nil,'请先解锁这列转轮' end
-    if self.edits<1 then return nil,'本关次数已用完' end
+    if self.phase~='ready' then return nil,L('请在旋转前改造','Edit before spinning') end
+    if self.locked[column] then return nil,L('请先解锁这列转轮','Unlock the reel first') end
+    if self.edits<1 then return nil,L('本关次数已用完','No edits left this stage') end
     return Strips.preview(self.strips[column],self.stops[column],slot,op,symbol)
 end
 

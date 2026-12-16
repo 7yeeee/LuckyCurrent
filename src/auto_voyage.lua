@@ -75,8 +75,15 @@ end
 
 function A.start(u,gearIndex,coreIndex)
     -- Ignore invalid or repeated picks before drawing any random numbers.
-    local core=Cores.order[coreIndex]
-    if u.phase~='outfit' or not u.starters[gearIndex] or not core or core=='standard' then return false end
+    if u.phase~='outfit' or not u.starters[gearIndex] then return false end
+    local core
+    if u.unlocked==0 then
+        if coreIndex~=nil then return false end
+        core='standard'
+    else
+        core=Cores.order[coreIndex]
+        if not core or core=='standard' then return false end
+    end
     if not u:setCore(core) then return false end
     assert(u:choose(gearIndex))
     u.favorite=u.lootRng(6)

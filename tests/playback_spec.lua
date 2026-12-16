@@ -9,7 +9,7 @@ local function near(x,y)
 end
 
 local function run(speed,mixed)
-    local u=Run.new(first,first,true)
+    local u=Run.new(first,first,true,3)
     local a={game=u,speed=speed,audio={play=function() end}}
     assert(u:setCore('quad') and u:choose(1))
     u.items={'portal','pump','gild','arc','relay'}
@@ -33,7 +33,7 @@ local function run(speed,mixed)
     end
     Table.update(a,0.03+remaining,remaining)
     local wall,played=remaining,remaining*(speed or 1)
-    assert(u.drop.launched==1 and #u.batch==6)
+    assert(u.drop.launched==1 and #u.batch==8)
     near(u.drop.records[1].originX,Board.track(start))
     near(a.pin.time,start+played)
     near(sim.tick/240+sim.accumulator,played)

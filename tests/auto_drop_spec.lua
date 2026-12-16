@@ -4,7 +4,7 @@ local function first() return 1 end
 local function six() return 6 end
 
 local function start(core)
-    local u=Run.new(first,first,true)
+    local u=Run.new(first,first,true,3)
     assert(u:setCore(core) and u:choose(1))
     assert(u.phase=='ready' and not u:toggleLock(1))
     u.target=1e8

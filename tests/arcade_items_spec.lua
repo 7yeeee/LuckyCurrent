@@ -5,24 +5,34 @@ local Run=require('src.voyage')
 local R=require('src.relics')
 local first=function() return 1 end
 
--- Split is once per pull, after four-of-a-kind and remainder distribution.
-local u=Run.new(first,first,true)
+-- Split is once per pull, after four-of-a-kind doubles every launch.
+local u=Run.new(first,first,true,3)
 assert(u:setCore('quad') and u:choose(1))
 u.items={'split'}
 u:enter(2)
 assert(u:spin() and u:finish(0,853))
 local batch=u.batch
-assert(#batch==7 and batch[2].copy and batch[2]~=batch[1])
-assert(batch[1].charge==32 and batch[2].charge==32 and batch[3].charge==31)
-assert(batch[2].symbol==1 and batch[2].line==1 and M.energy(batch)==u.result.score+32)
+assert(#batch==9 and batch[2].copy and batch[2]~=batch[1])
+for _,b in ipairs(batch) do assert(b.charge==94) end
+assert(batch[2].symbol==1 and batch[2].line==1 and M.energy(batch)==9*94)
 assert(u:updateDrop(25) and u.drop.triggers.split==1)
 assert(u.drop.records[1].originX~=u.drop.records[2].originX)
 assert(u.drop.records[2].copy and not u.drop.records[3].copy)
 local miss={kind='miss',score=17,symbols={1,4,2}}
-local pair={kind='pair',score=21,match=3}
-local mixed=M.make({lines={miss,pair}},nil,{split=true})
-assert(#mixed==4 and mixed[2].symbol==4 and mixed[3].charge==11)
-assert(M.energy(mixed)==55 and M.energy(M.make(miss))==17)
+local function rows(...)
+    local result={window={...},lines={}}
+    for i,row in ipairs(result.window) do
+        local pair=row[1]==row[2]
+        result.lines[i]={kind=pair and 'pair' or 'miss',score=pair and 21 or 17,
+            match=pair and row[1],mask={pair,pair,false},
+            cells={{row=i,col=1},{row=i,col=2},{row=i,col=3}}}
+    end
+    return result
+end
+local pair={3,3,6}
+local mixed=M.make(rows(miss.symbols,pair),nil,{split=true})
+assert(#mixed==8 and mixed[2].symbol==1 and mixed[3].charge==17 and mixed[8].bonus)
+assert(M.energy(mixed)==4*17+4*21 and M.energy(M.make(miss))==3*17)
 
 -- Frost is awarded on silver only. Virtual bumper hits never count toward flare.
 local pin={}
@@ -81,7 +91,7 @@ local function replay(mask,dt)
     for i,id in ipairs(R.groups[R.info.split.group].ids) do
         if math.floor(mask/2^(i-1))%2==1 then flags[id]=true end
     end
-    local queue=M.make({lines={pair,miss,pair}},nil,flags)
+    local queue=M.make(rows(pair,miss.symbols,pair),nil,flags)
     local d=M.new(queue,mask/19,385+mask*83,flags,{})
     local sprung={}
     local function emit(kind,b,i)
@@ -93,7 +103,7 @@ local function replay(mask,dt)
         M.event(d,kind,b,i)
     end
     while not d.sim:update(dt,emit) do assert(d.sim.tick<25*240) end
-    assert(d.landed==#queue and #queue==(flags.split and 6 or 5))
+    assert(d.landed==#queue and #queue==(flags.split and 12 or 11))
     local total,expected=0,0
     for _,record in ipairs(d.records) do
         total=total+record.points

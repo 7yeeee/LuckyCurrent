@@ -1,6 +1,7 @@
 local Title = require('src.title')
 local Progress = require('src.progress')
 local Preferences = require('src.preferences')
+local L = require('src.locale')
 local Auto = require('src.auto_voyage')
 local Catalog = require('src.catalog')
 local Game = require("src.game")
@@ -102,6 +103,14 @@ local function spin()
     a.blink,a.blinkTime="spin",0.11
 end
 
+local function startVoyage(gearIndex,coreIndex)
+    if not Auto.start(a.game,gearIndex,coreIndex) then return end
+    a.progress.fresh=nil
+    rebuildReels()
+    a.starter,a.hover,a.pressed,a.page=nil,nil,nil,'main'
+    a.audio:play('reset')
+end
+
 local function act(id)
     if not id then return end
     if id=='begin' and a.page=='title' then
@@ -124,14 +133,11 @@ local function act(id)
     elseif id=='exit' then
         love.event.quit()
     elseif id:match('^startGear[123]$') and a.page=='starter' then
-        a.starter,a.page,a.hover=tonumber(id:sub(-1)),'core',nil
+        local gearIndex=tonumber(id:sub(-1))
+        if a.game.unlocked==0 then return startVoyage(gearIndex) end
+        a.starter,a.page,a.hover=gearIndex,'core',nil
     elseif id:match('^pick[1-6]$') and a.page=='core' then
-        if not Auto.start(a.game,a.starter,tonumber(id:sub(-1))) then return end
-        a.progress.fresh=nil
-        rebuildReels()
-        a.starter,a.hover,a.pressed,a.page=nil,nil,nil,'main'
-        a.audio:play('reset')
-        return
+        return startVoyage(a.starter,tonumber(id:sub(-1)))
     elseif id:match('^rate[124]$') then
         Preferences.set(a,tonumber(id:sub(-1)))
     elseif id=='report' or id=='receipt' then
@@ -208,6 +214,8 @@ local function act(id)
         restart()
         a.audio:play("reset")
         return
+    elseif id=='language' and (a.page=='options' or a.page=='settings') then
+        a.langUnsaved=not L.toggle(a.storage)
     elseif id=="sound" then
         a.audio:setMuted(not a.audio.muted)
     elseif id=="crt" then
@@ -262,6 +270,7 @@ local function initialize(args)
     end
     a.progress=Progress.load(a.storage)
     a.speed=Preferences.read(a.storage)
+    L.load(a.storage)
     restart()
     title(false)
     love.resize(g.getDimensions())
@@ -303,6 +312,7 @@ function love.keypressed(key,_,repeating)
     elseif a.page=='options' or a.page=='settings' then
         local rate=key:match('^([124])$') or key:match('^kp([124])$')
         if rate then act('rate'..rate)
+        elseif key=='l' then act('language')
         elseif key=='escape' or key=='return' then act('close')
         elseif a.page=='settings' and a.game.voyage and key=='t' then act('rules') end
     elseif a.page=='leave' then

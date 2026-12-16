@@ -2,20 +2,20 @@
 -- receive only their own roll and the usual symbols or equipment report.
 return function(section)
     local start=section('starter','起始装备','ffdc50','开局')
-    start('dicecup','船长骰盅','ff956b','每线掷一颗六面骰','加成等于点数 +1','starter',
+    start('dicecup','黄金骰盅','ff956b','每线掷一颗六面骰','加成等于点数 +1','starter',
         function(m,roll)
             local p=roll(6)
             return p+1,'掷出 '..p..' 点'
         end,'每条线')
-    start('sextant','观星六分仪','78eaff','每转随机指定图案','每枚加 10 分','starter',
+    start('sextant','观星仪','78eaff','每转随机指定图案','每枚加 10 分','starter',
         function(m,roll)
             local id=roll(6,'spin')
             return m.n[id]*10,'指向'..m.names[id]
         end,'本转图案')
-    start('parrot','寻宝鹦鹉','89f890','每关随机选一种图案','各轮添一枚，命中 +6','starter',
+    start('parrot','幸运鹦鹉','89f890','每关随机选一种图案','各轮添一枚，命中 +6','starter',
         function(m,roll)
             local id=roll(6,'stage')
-            return 6*m.n[id],'寻宝'..m.names[id]
+            return 6*m.n[id],'点名'..m.names[id]
         end,'转轮')
 
     local item=section('item','好运','ffbf53','图案')
@@ -66,7 +66,7 @@ return function(section)
         end)
 
     local gear=section('module','轮组','79dcff','转轮')
-    gear('barrel','漂流桶','ffb57c','每关向随机一轮','加两枚随机图案','reel')
+    gear('barrel','惊喜桶','ffb57c','每关向随机一轮','加两枚随机图案','reel')
     gear('spyglass','远望镜','70e0fb','每关尝试删去两格','避开自动收集图案','reel')
     gear('windmill','风车','82f7cc','末轮落单时有 1/3','机会尝试跟随首轮','reel')
     gear('shuffler','洗牌机','da96ff','前三轮各异时','一半机会尝试凑对','reel')

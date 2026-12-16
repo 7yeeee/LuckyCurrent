@@ -24,17 +24,14 @@ for from=1,6 do
             local line={kind='pair',symbols={third,to,from},mask={false,true,true},
                 match=to,score=15,fusion=links}
             local batch=M.make(line,nil,{split=true},links)
-            assert(#batch==3 and batch[1].symbol==to and batch[1].alias==third)
-            assert(batch[1].charge==8 and batch[1].column==2)
-            assert(batch[2].copy and batch[2].alias==third and batch[2].column==2)
-            assert(batch[3].column==3 and batch[3].charge==7)
-            assert(batch[3].symbol==from and batch[3].alias==to)
-            local count,id=M.line(line)
-            assert(count==2 and id==from)
-            local col,n,src=M.source(line,nil,'quad',2)
-            assert(col==4 and n==2 and src==from)
+            assert(#batch==5 and batch[1].symbol==third and batch[1].alias==0)
+            assert(batch[2].copy and batch[2].symbol==third and batch[2].col==1)
+            assert(batch[3].col==2 and batch[3].symbol==to and batch[3].alias==third)
+            assert(batch[4].symbol==from and batch[4].alias==to)
+            assert(batch[5].bonus and batch[5].col==2 and batch[5].symbol==to)
+            for _,b in ipairs(batch) do assert(b.charge==15) end
             local one=M.make({kind='miss',symbols={third,from,third},score=4},nil,nil,links)
-            assert(#one==1 and one[1].symbol==from and one[1].alias==to and one[1].column==2)
+            assert(#one==3 and one[2].symbol==from and one[2].alias==to and one[2].col==2)
 
             local drop,ball,rec=launch(from,to)
             local function has(id) return from==id or to==id end
@@ -63,10 +60,11 @@ do
     local line={kind='triple',symbols={6,5,4},mask={true,true,true},wild=5,
         match=4,score=50,fusion=links}
     local batch=M.make(line)
-    assert(#batch==3 and M.energy(batch)==50 and batch[1].alias==4)
-    assert(batch[1].symbol==6 and batch[2].symbol==4 and batch[3].symbol==4)
+    assert(#batch==5 and M.energy(batch)==250 and batch[1].alias==4)
+    assert(batch[1].symbol==6 and batch[2].symbol==5 and batch[3].symbol==4)
+    assert(batch[4].symbol==6 and batch[4].alias==4 and batch[5].symbol==4)
     links[5]=4
-    assert(M.make(line)[2].symbol==5)
+    assert(M.make(line)[5].symbol==5)
 end
 
 -- A mixed volley can produce early children while other parents are still
@@ -75,9 +73,10 @@ local items={split=true,pump=true,portal=true,gild=true,tide=true,arc=true,
     relay=true,spring=true,flare=true,frost=true,lantern=true,rainbowrail=true,
     fork=true,nova=true,mirrorboard=true}
 local function replay(links,dt,seed)
-    local result={lines={}}
-    for i,id in ipairs({1,2,3,5,4,6}) do
-        result.lines[i]={kind='pair',match=id,score=19}
+    local result={lines={},window={{1,1,2},{3,3,5},{4,4,6}}}
+    for i,row in ipairs(result.window) do
+        result.lines[i]={kind='pair',match=row[1],mask={true,true,false},score=19,
+            cells={{row=i,col=1},{row=i,col=2},{row=i,col=3}}}
     end
     local batch=M.make(result,nil,items,links)
     local count=#batch

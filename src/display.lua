@@ -60,7 +60,7 @@ function D.open()
     local flags={minwidth=tall.w,minheight=tall.h,resizable=true,vsync=1,display=1}
     local ok,x=pcall(stagingPosition)
     if ok and x then flags.centered,flags.x,flags.y=false,x,32 end
-    win.setTitle("幸运潮汐  /  Lucky Tide  v0.23")
+    win.setTitle("Rell&Roll  v0.28")
     assert(win.setMode(w,h,flags),'Could not create the game window')
     return function()
         if not flags.x then return end

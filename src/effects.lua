@@ -1,5 +1,6 @@
 local UI=require('src.ui')
 local P=require('src.pixel')
+local L=require('src.locale')
 local FX={}
 FX.__index=FX
 
@@ -48,7 +49,7 @@ function FX:draw(a)
     if a.game.lastWin>0 and a.hittime<1.6 and not a.game.voyage then
         local y=math.floor(104-8*math.min(1,a.hittime*6)-math.max(0,a.hittime-1.35)*240)
         local mult=a.game.lastMultiplier
-        local message=(mult==30 and '头奖  +' or mult>2 and '三连  +' or '+')..a.game.lastWin
+        local message=(mult==30 and L('头奖  +','JACKPOT  +') or mult>2 and L('三连  +','TRIPLE  +') or '+')..a.game.lastWin
         local w=math.max(80,P.font:getWidth(message)*2+42)
         P.box('101829',320-w/2,y-16,w,35,7)
         P.box('ffce44',323-w/2,y-14,w-6,29,6)

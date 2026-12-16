@@ -2,6 +2,7 @@
 -- Each machine paints in its own reel coordinates, on the empty paper
 -- between symbols. These guides never infer matches from the artwork.
 local P=require('src.pixel')
+local L=require('src.locale')
 local r,b=P.rect,P.box
 local floor=math.floor
 local ink='15213a'
@@ -48,6 +49,7 @@ local function cross(x,y,dx,dy,compact,t)
 end
 
 local labels={'对子','主线','三同'}
+local english={'Pair','Main','Triple'}
 local function cascade(x,y,dx,dy,compact,t,result)
     for row,c in ipairs(G.colors) do
         local on=G.active(result,row)
@@ -65,7 +67,7 @@ local function cascade(x,y,dx,dy,compact,t,result)
         local cx=x-floor(dx/2)+(compact and 20 or 22)
         b(ink,cx-15,cy-9,30,18,3)
         if on then b(c,cx-14,cy-8,28,16,3) end
-        P.text(labels[row],cx,cy,on and ink or 'a0b2c9',1,nil,on)
+        P.text(L(labels[row],english[row]),cx,cy,on and ink or 'a0b2c9',1,nil,on,25)
     end
 end
 
